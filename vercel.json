@@ -1,0 +1,12 @@
+{
+  "rewrites": [
+    {
+      "source": "/api/join",
+      "destination": "/api/join.js"
+    },
+    {
+      "source": "/join",
+      "destination": "/join/index.html"
+    }
+  ]
+}
