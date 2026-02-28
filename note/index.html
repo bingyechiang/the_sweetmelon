@@ -3,109 +3,242 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>极简备忘录 v2.1 (Fixed)</title>
+    <title>极简备忘录</title>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
     <style>
         :root {
-            --bg-main: #ffffff; --bg-side: #f5f5f7; --accent: #007aff;
-            --text-main: #1d1d1f; --border: #d2d2d7;
+            --bg-main: #ffffff;
+            --bg-side: #f5f5f7;
+            --accent: #007aff;
+            --text-main: #1d1d1f;
+            --text-secondary: #86868b;
+            --border: #d2d2d7;
+            --item-hover: rgba(0, 0, 0, 0.05);
         }
+
         @media (prefers-color-scheme: dark) {
-            :root { --bg-main: #1e1e1e; --bg-side: #2c2c2e; --accent: #0a84ff; --text-main: #f5f5f7; --border: #3a3a3c; }
+            :root {
+                --bg-main: #1e1e1e;
+                --bg-side: #2c2c2e;
+                --accent: #0a84ff;
+                --text-main: #f5f5f7;
+                --text-secondary: #a1a1a6;
+                --border: #3a3a3c;
+                --item-hover: rgba(255, 255, 255, 0.1);
+            }
         }
-        body { margin: 0; display: flex; height: 100vh; font-family: system-ui; background: var(--bg-main); color: var(--text-main); }
+
+        body {
+            margin: 0;
+            display: flex;
+            height: 100vh;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background: var(--bg-main);
+            color: var(--text-main);
+        }
+
+        /* 左侧侧边栏 */
+        .sidebar {
+            width: 280px;
+            background: var(--bg-side);
+            border-right: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .side-header {
+            padding: 24px 20px 10px 20px;
+        }
+
+        .app-title {
+            font-size: 22px;
+            font-weight: 700;
+            margin: 0 0 20px 0;
+            color: var(--text-main);
+            letter-spacing: -0.5px;
+        }
+
+        .btn-main-group {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .action-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+        }
+
+        /* 列表区域 */
+        .memo-list {
+            flex: 1;
+            overflow-y: auto;
+            padding: 10px;
+        }
+
+        .memo-item {
+            padding: 12px;
+            margin-bottom: 4px;
+            border-radius: 8px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            transition: background 0.2s;
+        }
+
+        .memo-item:hover { background: var(--item-hover); }
+        .memo-item.active { background: var(--accent); color: #fff; }
+
+        .memo-info { overflow: hidden; flex: 1; }
+        .memo-info strong { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 14px; }
+        .memo-info small { font-size: 11px; opacity: 0.8; }
+
+        /* 右侧编辑区 */
+        .editor-area {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .toolbar {
+            padding: 12px 25px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .editor-container {
+            flex: 1;
+            padding: 40px 10%;
+            overflow-y: auto;
+        }
+
+        #titleInput {
+            width: 100%;
+            border: none;
+            outline: none;
+            font-size: 32px;
+            font-weight: 700;
+            background: transparent;
+            color: inherit;
+            margin-bottom: 20px;
+        }
+
+        #contentEditor {
+            font-size: 18px;
+            line-height: 1.6;
+            outline: none;
+            min-height: 300px;
+        }
+
+        /* 通用按钮 */
+        button {
+            border: none;
+            background: #e8e8ed;
+            padding: 8px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 500;
+            transition: 0.2s;
+        }
+
+        button:hover { filter: brightness(0.95); }
+        .btn-add { background: var(--accent); color: #fff; padding: 10px; font-weight: 600; }
         
-        /* 侧边栏 */
-        .sidebar { width: 260px; background: var(--bg-side); border-right: 1px solid var(--border); display: flex; flex-direction: column; }
-        .side-header { padding: 20px; display: flex; flex-direction: column; gap: 10px; }
-        .memo-list { flex: 1; overflow-y: auto; padding: 10px; }
-        .memo-item { padding: 12px; margin-bottom: 8px; border-radius: 10px; cursor: pointer; display: flex; gap: 10px; transition: 0.2s; }
-        .memo-item:hover { background: rgba(0,0,0,0.05); }
-        .memo-item.active { background: var(--accent); color: white; }
-        .memo-info { overflow: hidden; }
-        .memo-info strong { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-        
-        /* 编辑区 */
-        .editor-area { flex: 1; display: flex; flex-direction: column; }
-        .toolbar { padding: 10px 20px; border-bottom: 1px solid var(--border); display: flex; gap: 10px; align-items: center; }
-        .editor-body { flex: 1; padding: 40px 60px; overflow-y: auto; outline: none; }
-        #titleInput { width: 100%; border: none; outline: none; font-size: 32px; font-weight: bold; margin-bottom: 20px; background: transparent; color: inherit; }
-        #contentEditor { font-size: 18px; line-height: 1.6; outline: none; min-height: 200px; }
-        
-        button { border: none; background: #e8e8ed; padding: 6px 12px; border-radius: 6px; cursor: pointer; }
-        .btn-primary { background: var(--accent); color: white; }
-        .status-bar { padding: 8px 20px; font-size: 12px; border-top: 1px solid var(--border); display: flex; justify-content: space-between; color: #86868b; }
+        .status-bar {
+            padding: 8px 25px;
+            font-size: 12px;
+            color: var(--text-secondary);
+            border-top: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+        }
+
+        #saveStatus { font-style: italic; font-size: 11px; }
+
+        @media (prefers-color-scheme: dark) {
+            button { background: #3a3a3c; color: #fff; }
+        }
     </style>
 </head>
 <body>
 
 <div class="sidebar">
     <div class="side-header">
-        <button class="btn-primary" onclick="addMemo()">+ 新建备忘录</button>
-        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
-            <button onclick="toggleAll()">全选</button>
-            <button onclick="deleteSelected()" style="color:red">删除</button>
+        <h1 class="app-title">极简备忘录</h1>
+        <div class="btn-main-group">
+            <button class="btn-add" onclick="createNew()">+ 新建备忘录</button>
+            <div class="action-row">
+                <button onclick="toggleSelectAll()">全选</button>
+                <button onclick="deleteMemos()" style="color: #ff3b30;">删除</button>
+            </div>
+            <button onclick="exportMemos()" style="background: #34c759; color: #fff;">导出选定 (Txt/Zip)</button>
         </div>
-        <button onclick="exportBatch()">导出选定 (Txt/Zip)</button>
     </div>
     <div id="memoList" class="memo-list"></div>
 </div>
 
 <div class="editor-area">
     <div class="toolbar">
-        <button onclick="setStyle('H1')">H1</button>
-        <button onclick="setStyle('H2')">H2</button>
-        <button onclick="setStyle('H3')">H3</button>
-        <button onclick="setStyle('P')">正文</button>
+        <button onclick="applyStyle('h1')">H1</button>
+        <button onclick="applyStyle('h2')">H2</button>
+        <button onclick="applyStyle('h3')">H3</button>
+        <button onclick="applyStyle('p')">正文</button>
         <span style="flex:1"></span>
-        <span id="saveIndicator">已自动保存</span>
+        <span id="saveStatus">所有更改已保存</span>
     </div>
-    <div class="editor-body">
+    <div class="editor-container">
         <input type="text" id="titleInput" placeholder="请输入标题...">
-        <div id="contentEditor" contenteditable="true" placeholder="写点什么..."></div>
+        <div id="contentEditor" contenteditable="true" placeholder="在这里开始记录灵感..."></div>
     </div>
     <div class="status-bar">
         <span id="wordCount">字数：0</span>
-        <span>存储路径: /note/</span>
+        <span>本地存储模式 (GitHub /note)</span>
     </div>
 </div>
 
 <script>
-    let memos = JSON.parse(localStorage.getItem('memos_v2') || '[]');
-    let currentId = null;
+    let memos = JSON.parse(localStorage.getItem('memos_v3') || '[]');
+    let activeId = null;
 
+    // 页面初始化
     window.onload = () => {
-        if (memos.length === 0) addMemo();
+        if (memos.length === 0) createNew();
         else loadMemo(memos[0].id);
         renderList();
     };
 
-    function addMemo() {
+    // --- 数据操作 ---
+    function createNew() {
         const id = Date.now();
         memos.unshift({ id, title: '', content: '', date: new Date().toLocaleString() });
-        save();
+        saveData();
         loadMemo(id);
     }
 
     function renderList() {
-        const container = document.getElementById('memoList');
-        container.innerHTML = '';
+        const list = document.getElementById('memoList');
+        list.innerHTML = '';
         memos.forEach(m => {
-            const item = document.createElement('div');
-            item.className = `memo-item ${m.id === currentId ? 'active' : ''}`;
-            item.innerHTML = `
+            const el = document.createElement('div');
+            el.className = `memo-item ${m.id === activeId ? 'active' : ''}`;
+            el.innerHTML = `
                 <input type="checkbox" class="memo-cb" data-id="${m.id}" onclick="event.stopPropagation()">
                 <div class="memo-info" onclick="loadMemo(${m.id})">
-                    <strong>${m.title || '无标题备忘录'}</strong>
-                    <small>${m.date}</small>
+                    <strong>${m.title || '未命名备忘录'}</strong>
+                    <small>${m.date.split(' ')[0]}</small>
                 </div>
             `;
-            container.appendChild(item);
+            list.appendChild(el);
         });
     }
 
     function loadMemo(id) {
-        currentId = id;
+        activeId = id;
         const m = memos.find(x => x.id === id);
         document.getElementById('titleInput').value = m.title;
         document.getElementById('contentEditor').innerHTML = m.content;
@@ -113,31 +246,33 @@
         renderList();
     }
 
-    document.querySelectorAll('#titleInput, #contentEditor').forEach(el => {
-        el.addEventListener('input', () => {
-            const m = memos.find(x => x.id === currentId);
+    // 实时监听输入
+    document.querySelectorAll('#titleInput, #contentEditor').forEach(input => {
+        input.addEventListener('input', () => {
+            const m = memos.find(x => x.id === activeId);
             if (m) {
                 m.title = document.getElementById('titleInput').value;
                 m.content = document.getElementById('contentEditor').innerHTML;
                 m.date = new Date().toLocaleString();
-                save();
-                document.getElementById('saveIndicator').innerText = '同步中...';
-                clearTimeout(window.t);
-                window.t = setTimeout(() => {
-                    document.getElementById('saveIndicator').innerText = '已自动保存';
+                saveData();
+                showStatus('同步中...');
+                clearTimeout(window.saveTimer);
+                window.saveTimer = setTimeout(() => {
+                    showStatus('所有更改已保存');
                     renderList();
-                }, 500);
+                }, 800);
             }
         });
     });
 
-    function save() {
-        localStorage.setItem('memos_v2', JSON.stringify(memos));
+    function saveData() {
+        localStorage.setItem('memos_v3', JSON.stringify(memos));
         updateWordCount();
     }
 
-    function setStyle(type) {
-        document.execCommand('formatBlock', false, type === 'P' ? 'div' : type);
+    // --- UI 功能 ---
+    function applyStyle(tag) {
+        document.execCommand('formatBlock', false, tag);
     }
 
     function updateWordCount() {
@@ -145,64 +280,74 @@
         document.getElementById('wordCount').innerText = `字数：${text.trim().length}`;
     }
 
-    // --- 修复后的导出逻辑 ---
+    function showStatus(msg) {
+        document.getElementById('saveStatus').innerText = msg;
+    }
 
-    async function exportBatch() {
-        const checked = Array.from(document.querySelectorAll('.memo-cb:checked'));
-        if (checked.length === 0) return alert('请先勾选备忘录');
+    function toggleSelectAll() {
+        const cbs = document.querySelectorAll('.memo-cb');
+        const allChecked = Array.from(cbs).every(c => c.checked);
+        cbs.forEach(c => c.checked = !allChecked);
+    }
 
-        const selectedMemos = memos.filter(m => checked.some(cb => cb.dataset.id == m.id));
+    function deleteMemos() {
+        const selected = Array.from(document.querySelectorAll('.memo-cb:checked')).map(c => parseInt(c.dataset.id));
+        if (selected.length === 0) return;
+        if (confirm(`确定要彻底删除这 ${selected.length} 篇备忘录吗？`)) {
+            memos = memos.filter(m => !selected.includes(m.id));
+            saveData();
+            if (memos.length === 0) createNew();
+            else loadMemo(memos[0].id);
+            renderList();
+        }
+    }
 
-        if (selectedMemos.length === 1) {
-            triggerDownload(selectedMemos[0]);
+    // --- 强化版导出逻辑 ---
+    async function exportMemos() {
+        const selectedIds = Array.from(document.querySelectorAll('.memo-cb:checked')).map(c => parseInt(c.dataset.id));
+        if (selectedIds.length === 0) return alert('请先在左侧勾选要导出的备忘录');
+
+        const targets = memos.filter(m => selectedIds.includes(m.id));
+
+        if (targets.length === 1) {
+            forceDownloadTxt(targets[0]);
         } else {
             const zip = new JSZip();
-            selectedMemos.forEach((m, index) => {
-                const pureText = m.content.replace(/<(?:.|\n)*?>/gm, '\n');
-                // 使用 "标题_ID.txt" 确保文件名唯一，防止覆盖
-                const fileName = `${(m.title || '未命名').replace(/[\\/:*?"<>|]/g, '_')}_${m.id}.txt`;
-                zip.file(fileName, `标题: ${m.title}\n时间: ${m.date}\n\n${pureText}`);
+            targets.forEach(m => {
+                const plainText = m.content.replace(/<(?:.|\n)*?>/gm, '\n');
+                const safeTitle = (m.title || '未命名').replace(/[\\/:*?"<>|]/g, '_');
+                zip.file(`${safeTitle}_${m.id}.txt`, `标题: ${m.title}\n时间: ${m.date}\n\n${plainText}`);
             });
-            const blob = await zip.generateAsync({type: "blob"});
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = `备忘录合集_${Date.now()}.zip`;
-            a.click();
-            setTimeout(() => URL.revokeObjectURL(url), 1000);
+            const content = await zip.generateAsync({type: "blob"});
+            saveAsFile(content, `备忘录合集_${Date.now()}.zip`);
         }
     }
 
-    function triggerDownload(m) {
-        const pureText = m.content.replace(/<(?:.|\n)*?>/gm, '\n');
-        const blob = new Blob([`标题: ${m.title}\n时间: ${m.date}\n\n${pureText}`], {type: "text/plain;charset=utf-8"});
+    // 强力下载函数
+    function forceDownloadTxt(m) {
+        const plainText = m.content.replace(/<(?:.|\n)*?>/gm, '\n');
+        const content = `标题: ${m.title}\n时间: ${m.date}\n\n${plainText}`;
+        const blob = new Blob([content], {type: "text/plain;charset=utf-8"});
+        const safeTitle = (m.title || '未命名').replace(/[\\/:*?"<>|]/g, '_');
+        saveAsFile(blob, `${safeTitle}.txt`);
+    }
+
+    function saveAsFile(blob, filename) {
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
+        a.style.display = 'none';
         a.href = url;
-        a.download = `${m.title || '无标题'}.txt`;
-        document.body.appendChild(a); // 某些浏览器需要挂载到 DOM 才能触发
+        a.download = filename;
+        document.body.appendChild(a);
         a.click();
-        document.body.removeChild(a);
-        setTimeout(() => URL.revokeObjectURL(url), 1000);
-    }
-
-    function deleteSelected() {
-        const checked = Array.from(document.querySelectorAll('.memo-cb:checked'));
-        if (checked.length === 0) return;
-        if (confirm(`确定删除这 ${checked.length} 项吗？`)) {
-            const ids = checked.map(cb => parseInt(cb.dataset.id));
-            memos = memos.filter(m => !ids.includes(m.id));
-            save();
-            if (memos.length === 0) addMemo();
-            else loadMemo(memos[0].id);
-        }
-    }
-
-    function toggleAll() {
-        const cbs = document.querySelectorAll('.memo-cb');
-        const status = Array.from(cbs).some(cb => !cb.checked);
-        cbs.forEach(cb => cb.checked = status);
+        
+        // 延迟移除，确保某些慢速浏览器能响应点击
+        setTimeout(() => {
+            document.body.removeChild(a);
+            window.URL.revokeObjectURL(url);
+        }, 100);
     }
 </script>
+
 </body>
 </html>
