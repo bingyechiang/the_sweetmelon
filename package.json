@@ -1,0 +1,8 @@
+{
+  "name": "north-realm-team-website",
+  "version": "1.0.0",
+  "description": "北境团队官方网站",
+  "dependencies": {
+    "nodemailer": "^6.9.7"
+  }
+}
