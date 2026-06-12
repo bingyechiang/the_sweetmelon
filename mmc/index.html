@@ -3,29 +3,174 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>MC模组搜索</title>
+<title>MC Mod Finder</title>
+
 <link rel="stylesheet" href="style.css">
+
 </head>
 <body>
 
-<div class="container">
+<header>
 
-    <h1>MC 模组搜索</h1>
-
-    <div class="search-box">
-        <input
-            id="searchInput"
-            placeholder="搜索模组，例如 Create"
-            onkeydown="if(event.key==='Enter') searchMods()"
-        >
-        <button onclick="searchMods()">
-            搜索
-        </button>
+    <div class="logo">
+        MC Mod Finder
     </div>
 
-    <div id="results"></div>
+</header>
 
-</div>
+<main class="container">
+
+    <section class="search-panel">
+
+        <div class="search-row">
+
+            <input
+                id="searchInput"
+                type="text"
+                placeholder="搜索模组、整合包..."
+                onkeydown="if(event.key==='Enter') searchProjects()"
+            >
+
+            <button onclick="searchProjects()">
+                搜索
+            </button>
+
+        </div>
+
+        <div class="filters">
+
+            <select id="projectType">
+                <option value="">全部类型</option>
+                <option value="mod">模组</option>
+                <option value="modpack">整合包</option>
+            </select>
+
+            <select id="loader">
+                <option value="">全部加载器</option>
+                <option value="fabric">Fabric</option>
+                <option value="forge">Forge</option>
+                <option value="neoforge">NeoForge</option>
+                <option value="quilt">Quilt</option>
+            </select>
+
+            <select id="mcVersion">
+                <option value="">全部版本</option>
+
+                <option>1.21.8</option>
+                <option>1.21.7</option>
+                <option>1.21.6</option>
+                <option>1.21.5</option>
+                <option>1.21.4</option>
+                <option>1.21.3</option>
+                <option>1.21.2</option>
+                <option>1.21.1</option>
+
+                <option>1.20.6</option>
+                <option>1.20.5</option>
+                <option>1.20.4</option>
+                <option>1.20.3</option>
+                <option>1.20.2</option>
+                <option>1.20.1</option>
+
+                <option>1.19.4</option>
+                <option>1.19.3</option>
+                <option>1.19.2</option>
+
+                <option>1.18.2</option>
+                <option>1.18.1</option>
+
+                <option>1.16.5</option>
+            </select>
+
+            <select id="sortBy">
+
+                <option value="relevance">
+                    相关度
+                </option>
+
+                <option value="downloads">
+                    下载量
+                </option>
+
+                <option value="follows">
+                    关注量
+                </option>
+
+                <option value="updated">
+                    最近更新
+                </option>
+
+                <option value="newest">
+                    最新发布
+                </option>
+
+            </select>
+
+        </div>
+
+    </section>
+
+    <section>
+
+        <div id="statsBar">
+
+            <span id="resultCount">
+                输入关键词开始搜索
+            </span>
+
+        </div>
+
+        <div id="results">
+
+        </div>
+
+    </section>
+
+</main>
+
+<template id="projectCardTemplate">
+
+    <div class="project-card">
+
+        <img
+            class="project-icon"
+            src=""
+            alt=""
+        >
+
+        <div class="project-body">
+
+            <div class="project-top">
+
+                <h3 class="project-title">
+                </h3>
+
+                <div class="project-loaders">
+                </div>
+
+            </div>
+
+            <div class="project-desc">
+            </div>
+
+            <div class="project-meta">
+
+                <span class="downloads">
+                </span>
+
+                <span class="updated">
+                </span>
+
+            </div>
+
+            <div class="project-categories">
+            </div>
+
+        </div>
+
+    </div>
+
+</template>
 
 <script src="script.js"></script>
 
