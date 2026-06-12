@@ -387,3 +387,325 @@ header{
 
     margin-bottom:15px;
 }
+
+.gallery{
+
+    display:grid;
+
+    grid-template-columns:
+        repeat(auto-fill,minmax(280px,1fr));
+
+    gap:15px;
+}
+
+.gallery img{
+
+    width:100%;
+
+    border-radius:16px;
+
+    display:block;
+
+    cursor:pointer;
+
+    transition:.2s;
+
+    border:1px solid var(--border);
+}
+
+.gallery img:hover{
+
+    transform:scale(1.02);
+}
+
+/* ===== 文件下载 ===== */
+
+.version-list{
+
+    display:flex;
+
+    flex-direction:column;
+
+    gap:12px;
+}
+
+.version-card{
+
+    border:1px solid var(--border);
+
+    border-radius:14px;
+
+    padding:15px;
+
+    display:flex;
+
+    justify-content:space-between;
+
+    align-items:center;
+
+    gap:10px;
+}
+
+.version-info{
+
+    flex:1;
+}
+
+.version-name{
+
+    font-weight:600;
+
+    margin-bottom:6px;
+}
+
+.version-meta{
+
+    font-size:13px;
+
+    color:var(--sub);
+}
+
+.download-btn{
+
+    display:inline-block;
+
+    padding:10px 16px;
+
+    border-radius:10px;
+
+    text-decoration:none;
+
+    background:var(--accent);
+
+    color:white;
+
+    white-space:nowrap;
+}
+
+/* ===== 依赖 ===== */
+
+.dependency-list{
+
+    display:grid;
+
+    gap:12px;
+}
+
+.dependency-card{
+
+    border:1px solid var(--border);
+
+    border-radius:14px;
+
+    padding:14px;
+
+    display:flex;
+
+    align-items:center;
+
+    gap:12px;
+
+    cursor:pointer;
+}
+
+.dependency-card img{
+
+    width:48px;
+
+    height:48px;
+
+    border-radius:10px;
+}
+
+/* ===== 作者 ===== */
+
+.author-card{
+
+    display:flex;
+
+    align-items:center;
+
+    gap:15px;
+}
+
+.author-avatar{
+
+    width:64px;
+
+    height:64px;
+
+    border-radius:50%;
+}
+
+.author-name{
+
+    font-size:18px;
+
+    font-weight:600;
+}
+
+/* ===== 加载动画 ===== */
+
+.loading{
+
+    text-align:center;
+
+    padding:40px;
+
+    color:var(--sub);
+}
+
+.spinner{
+
+    width:40px;
+
+    height:40px;
+
+    margin:auto;
+
+    border:4px solid var(--border);
+
+    border-top:4px solid var(--accent);
+
+    border-radius:50%;
+
+    animation:spin 1s linear infinite;
+}
+
+@keyframes spin{
+
+    from{
+        transform:rotate(0deg);
+    }
+
+    to{
+        transform:rotate(360deg);
+    }
+}
+
+/* ===== 骨架屏 ===== */
+
+.skeleton{
+
+    background:
+    linear-gradient(
+        90deg,
+        var(--border) 25%,
+        rgba(255,255,255,.15) 50%,
+        var(--border) 75%
+    );
+
+    background-size:200% 100%;
+
+    animation:skeleton 1.4s infinite;
+}
+
+@keyframes skeleton{
+
+    0%{
+        background-position:200% 0;
+    }
+
+    100%{
+        background-position:-200% 0;
+    }
+}
+
+/* ===== 空状态 ===== */
+
+.empty{
+
+    text-align:center;
+
+    padding:60px 20px;
+
+    color:var(--sub);
+}
+
+/* ===== 图片预览 ===== */
+
+.lightbox{
+
+    position:fixed;
+
+    inset:0;
+
+    background:rgba(0,0,0,.85);
+
+    display:none;
+
+    align-items:center;
+
+    justify-content:center;
+
+    z-index:9999;
+}
+
+.lightbox img{
+
+    max-width:95%;
+
+    max-height:95%;
+
+    border-radius:12px;
+}
+
+/* ===== 手机版 ===== */
+
+@media(max-width:768px){
+
+    .project-card{
+
+        flex-direction:column;
+    }
+
+    .project-icon{
+
+        width:72px;
+        height:72px;
+    }
+
+    .hero-top{
+
+        flex-direction:column;
+    }
+
+    .hero-title{
+
+        font-size:28px;
+    }
+
+    .search-row{
+
+        flex-direction:column;
+    }
+
+    .search-row button{
+
+        width:100%;
+    }
+
+    .filters{
+
+        flex-direction:column;
+    }
+
+    .filters select{
+
+        width:100%;
+    }
+
+    .version-card{
+
+        flex-direction:column;
+
+        align-items:flex-start;
+    }
+
+    .download-btn{
+
+        width:100%;
+
+        text-align:center;
+    }
+}
