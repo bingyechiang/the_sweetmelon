@@ -363,3 +363,365 @@ function formatDate(date) {
         "zh-CN"
     );
 }
+
+/* ===========================
+   详情页入口
+=========================== */
+
+async function loadModDetail() {
+
+    const container =
+        document.getElementById(
+            "modDetail"
+        );
+
+    if (!container) return;
+
+    const params =
+        new URLSearchParams(
+            location.search
+        );
+
+    const id =
+        params.get("id");
+
+    if (!id) {
+
+        container.innerHTML =
+            `
+            <div class="empty">
+                缺少项目ID
+            </div>
+            `;
+
+        return;
+    }
+
+    container.innerHTML =
+        `
+        <div class="loading">
+            <div class="spinner"></div>
+            <p>加载中...</p>
+        </div>
+        `;
+
+    try {
+
+        const projectRes =
+            await fetch(
+                `${API_BASE}/project/${id}`
+            );
+
+        const project =
+            await projectRes.json();
+
+        const teamRes =
+            await fetch(
+                `${API_BASE}/project/${id}/members`
+            );
+
+        const team =
+            await teamRes.json();
+
+        renderProjectDetail(
+            container,
+            project,
+            team
+        );
+
+        loadProjectVersions(id);
+
+    } catch (err) {
+
+        console.error(err);
+
+        container.innerHTML =
+            `
+            <div class="empty">
+                加载失败
+            </div>
+            `;
+    }
+}
+
+/* ===========================
+   渲染详情
+=========================== */
+
+function renderProjectDetail(
+    container,
+    project,
+    team
+) {
+
+    const categories =
+        (project.categories || [])
+        .map(tag => {
+
+            return `
+                <span class="tag">
+                    ${tag}
+                </span>
+            `;
+
+        })
+        .join("");
+
+    const members =
+        renderMembers(team);
+
+    const gallery =
+        renderGallery(project);
+
+    container.innerHTML = `
+
+    <div class="hero">
+
+        <div class="hero-top">
+
+            <img
+                class="hero-icon"
+                src="${project.icon_url || ""}"
+            >
+
+            <div class="hero-info">
+
+                <div class="hero-title">
+                    ${project.title}
+                </div>
+
+                <div class="hero-desc">
+                    ${project.description || ""}
+                </div>
+
+                <div class="hero-meta">
+
+                    <span class="meta-chip">
+                        ⬇ ${formatNumber(
+                            project.downloads
+                        )}
+                    </span>
+
+                    <span class="meta-chip">
+                        ❤ ${formatNumber(
+                            project.followers
+                        )}
+                    </span>
+
+                    <span class="meta-chip">
+                        ${project.project_type}
+                    </span>
+
+                </div>
+
+                <div
+                    class="project-categories"
+                    style="margin-top:15px"
+                >
+                    ${categories}
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    ${members}
+
+    ${gallery}
+
+    <div
+        id="versionSection"
+        class="section"
+    >
+        <div class="section-title">
+            文件下载
+        </div>
+
+        <div id="versionList">
+
+            <div class="loading">
+                正在获取版本...
+            </div>
+
+        </div>
+    </div>
+
+    <div
+        id="dependencySection"
+        class="section"
+    >
+        <div class="section-title">
+            依赖
+        </div>
+
+        <div id="dependencyList">
+
+            <div class="loading">
+                正在获取依赖...
+            </div>
+
+        </div>
+    </div>
+
+    `;
+}
+
+/* ===========================
+   作者信息
+=========================== */
+
+function renderMembers(
+    members
+) {
+
+    if (
+        !members ||
+        !members.length
+    ) {
+
+        return "";
+    }
+
+    const html =
+        members.map(member => {
+
+            const user =
+                member.user;
+
+            return `
+                <div class="author-card">
+
+                    <img
+                        class="author-avatar"
+                        src="${user.avatar_url}"
+                    >
+
+                    <div>
+
+                        <div
+                            class="author-name"
+                        >
+                            ${user.username}
+                        </div>
+
+                        <div>
+                            ${member.role}
+                        </div>
+
+                    </div>
+
+                </div>
+            `;
+
+        }).join("");
+
+    return `
+        <div class="section">
+
+            <div class="section-title">
+                作者
+            </div>
+
+            ${html}
+
+        </div>
+    `;
+}
+
+/* ===========================
+   截图画廊
+=========================== */
+
+function renderGallery(
+    project
+) {
+
+    const gallery =
+        project.gallery || [];
+
+    if (!gallery.length) {
+
+        return "";
+    }
+
+    const images =
+        gallery.map(img => {
+
+            return `
+                <img
+                    src="${img.url}"
+                    onclick="
+                        openImage(
+                            '${img.url}'
+                        )
+                    "
+                >
+            `;
+
+        }).join("");
+
+    return `
+        <div class="section">
+
+            <div class="section-title">
+                截图
+            </div>
+
+            <div class="gallery">
+                ${images}
+            </div>
+
+        </div>
+    `;
+}
+
+/* ===========================
+   图片预览
+=========================== */
+
+function openImage(
+    url
+) {
+
+    let lightbox =
+        document.querySelector(
+            ".lightbox"
+        );
+
+    if (!lightbox) {
+
+        lightbox =
+            document.createElement(
+                "div"
+            );
+
+        lightbox.className =
+            "lightbox";
+
+        lightbox.innerHTML =
+            `
+            <img>
+            `;
+
+        lightbox.onclick =
+            () => {
+
+                lightbox.style.display =
+                    "none";
+
+            };
+
+        document.body.appendChild(
+            lightbox
+        );
+    }
+
+    lightbox
+        .querySelector("img")
+        .src = url;
+
+    lightbox.style.display =
+        "flex";
+}
