@@ -725,3 +725,407 @@ function openImage(
     lightbox.style.display =
         "flex";
 }
+
+/* ===========================
+   版本列表
+=========================== */
+
+async function loadProjectVersions(
+    projectId
+) {
+
+    const versionList =
+        document.getElementById(
+            "versionList"
+        );
+
+    const dependencyList =
+        document.getElementById(
+            "dependencyList"
+        );
+
+    try {
+
+        const response =
+            await fetch(
+                `${API_BASE}/project/${projectId}/version`
+            );
+
+        const versions =
+            await response.json();
+
+        renderVersions(
+            versionList,
+            versions
+        );
+
+        renderDependencies(
+            dependencyList,
+            versions
+        );
+
+    } catch (err) {
+
+        console.error(err);
+
+        if (versionList) {
+
+            versionList.innerHTML =
+                `
+                <div class="empty">
+                    获取版本失败
+                </div>
+                `;
+        }
+    }
+}
+
+/* ===========================
+   渲染版本
+=========================== */
+
+function renderVersions(
+    container,
+    versions
+) {
+
+    if (!container) return;
+
+    if (
+        !versions ||
+        !versions.length
+    ) {
+
+        container.innerHTML =
+            `
+            <div class="empty">
+                没有可下载文件
+            </div>
+            `;
+
+        return;
+    }
+
+    const html =
+        versions.map(version => {
+
+            const loaders =
+                (
+                    version.loaders || []
+                )
+                .map(loader => {
+
+                    return `
+                    <span class="tag">
+                        ${loader}
+                    </span>
+                    `;
+
+                })
+                .join("");
+
+            const gameVersions =
+                (
+                    version.game_versions
+                    || []
+                )
+                .map(v => {
+
+                    return `
+                    <span class="tag">
+                        ${v}
+                    </span>
+                    `;
+
+                })
+                .join("");
+
+            const file =
+                version.files?.[0];
+
+            const downloadUrl =
+                file?.url || "#";
+
+            return `
+
+            <div class="version-card">
+
+                <div class="version-info">
+
+                    <div class="version-name">
+
+                        ${version.name}
+
+                    </div>
+
+                    <div
+                        class="version-meta"
+                    >
+
+                        ${loaders}
+
+                        ${gameVersions}
+
+                    </div>
+
+                </div>
+
+                <a
+                    class="download-btn"
+                    href="${downloadUrl}"
+                    target="_blank"
+                >
+                    下载
+                </a>
+
+            </div>
+
+            `;
+
+        })
+        .join("");
+
+    container.innerHTML =
+        `
+        <div class="version-list">
+            ${html}
+        </div>
+        `;
+}
+
+/* ===========================
+   依赖解析
+=========================== */
+
+async function renderDependencies(
+    container,
+    versions
+) {
+
+    if (!container) return;
+
+    const dependencyIds =
+        new Set();
+
+    versions.forEach(version => {
+
+        (
+            version.dependencies
+            || []
+        )
+        .forEach(dep => {
+
+            if (
+                dep.project_id
+            ) {
+
+                dependencyIds.add(
+                    dep.project_id
+                );
+            }
+
+        });
+
+    });
+
+    if (
+        dependencyIds.size === 0
+    ) {
+
+        container.innerHTML =
+            `
+            <div class="empty">
+                无依赖
+            </div>
+            `;
+
+        return;
+    }
+
+    try {
+
+        const ids =
+            Array.from(
+                dependencyIds
+            );
+
+        const projects =
+            await Promise.all(
+
+                ids.map(id =>
+
+                    fetch(
+                        `${API_BASE}/project/${id}`
+                    )
+                    .then(r => r.json())
+
+                )
+
+            );
+
+        const html =
+            projects.map(project => {
+
+                return `
+
+                <div
+                    class="dependency-card"
+                    onclick="
+                        location.href=
+                        'mod.html?id=${project.id}'
+                    "
+                >
+
+                    <img
+                        src="${
+                            project.icon_url
+                            || ''
+                        }"
+                    >
+
+                    <div>
+
+                        <div>
+
+                            ${project.title}
+
+                        </div>
+
+                        <div
+                            style="
+                            color:var(--sub);
+                            margin-top:4px;
+                            "
+                        >
+
+                            ${
+                                project.description
+                                || ''
+                            }
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+                `;
+
+            })
+            .join("");
+
+        container.innerHTML =
+            `
+            <div
+                class="dependency-list"
+            >
+                ${html}
+            </div>
+            `;
+
+    } catch (err) {
+
+        console.error(err);
+
+        container.innerHTML =
+            `
+            <div class="empty">
+                获取依赖失败
+            </div>
+            `;
+    }
+}
+
+/* ===========================
+   自动搜索参数
+=========================== */
+
+(function(){
+
+    const searchInput =
+        document.getElementById(
+            "searchInput"
+        );
+
+    if (!searchInput) return;
+
+    const params =
+        new URLSearchParams(
+            location.search
+        );
+
+    const q =
+        params.get("q");
+
+    if (q) {
+
+        searchInput.value =
+            q;
+
+        searchProjects();
+    }
+
+})();
+
+/* ===========================
+   首页快捷搜索
+=========================== */
+
+function quickSearch(
+    keyword
+) {
+
+    location.href =
+        `index.html?q=` +
+        encodeURIComponent(
+            keyword
+        );
+}
+
+/* ===========================
+   工具函数
+=========================== */
+
+function escapeHtml(
+    text
+) {
+
+    return String(text)
+        .replaceAll(
+            "&",
+            "&amp;"
+        )
+        .replaceAll(
+            "<",
+            "&lt;"
+        )
+        .replaceAll(
+            ">",
+            "&gt;"
+        )
+        .replaceAll(
+            '"',
+            "&quot;"
+        );
+}
+
+/* ===========================
+   页面初始化
+=========================== */
+
+document.addEventListener(
+    "DOMContentLoaded",
+    () => {
+
+        const detail =
+            document.getElementById(
+                "modDetail"
+            );
+
+        if (detail) {
+
+            loadModDetail();
+        }
+
+    }
+);
