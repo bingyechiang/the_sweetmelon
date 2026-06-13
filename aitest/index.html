@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <html lang="zh">
 <head>
-<meta charset="UTF-8" />
+<meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-<title>AI 测试面板 V3</title>
+<title>AI 测试 V3</title>
 
 <style>
 body {
@@ -24,7 +24,6 @@ body {
     background: white;
     border-radius: 10px;
     padding: 10px;
-    box-shadow: 0 0 10px rgba(0,0,0,0.1);
 }
 
 .msg {
@@ -63,7 +62,7 @@ button {
 <body>
 
 <div id="app">
-    <h2>AI 测试面板（Mod V3）</h2>
+    <h2>AI 测试面板（V3）</h2>
 
     <div id="chat"></div>
 
@@ -76,6 +75,9 @@ button {
 <script>
 const chat = document.getElementById("chat");
 
+// ⚠️ 填你的 NVIDIA API KEY
+const API_KEY = "在这里填你的KEY";
+
 function addMsg(text, type){
     const div = document.createElement("div");
     div.className = "msg " + type;
@@ -84,34 +86,32 @@ function addMsg(text, type){
     chat.scrollTop = chat.scrollHeight;
 }
 
-// ====== 改这里：接你的 AI API ======
+// ====== 直接调用 NVIDIA AI ======
 async function callAI(message){
-    // ❗示例：这里是“模拟 AI”，先保证流程跑通
-    // 后面你换成 fetch 真实 API
-
-    return new Promise(resolve => {
-        setTimeout(() => {
-            resolve("（模拟回复）你刚刚说：" + message);
-        }, 600);
-    });
-
-    /*
-    // ====== OpenAI 示例 ======
-    const res = await fetch("https://api.openai.com/v1/chat/completions", {
+    const res = await fetch("https://integrate.api.nvidia.com/v1/chat/completions", {
         method: "POST",
         headers: {
             "Content-Type": "application/json",
-            "Authorization": "Bearer YOUR_API_KEY"
+            "Authorization": "Bearer " + API_KEY
         },
         body: JSON.stringify({
-            model: "gpt-4o-mini",
-            messages: [{ role: "user", content: message }]
+            model: "deepseek-ai/deepseek-v4-pro",
+            messages: [
+                { role: "user", content: message }
+            ],
+            temperature: 1,
+            top_p: 0.95,
+            max_tokens: 2048,
+            extra_body: {
+                chat_template_kwargs: {
+                    thinking: false
+                }
+            }
         })
     });
 
     const data = await res.json();
     return data.choices[0].message.content;
-    */
 }
 
 async function send(){
@@ -124,12 +124,10 @@ async function send(){
 
     addMsg("思考中...", "ai");
 
-    const response = await callAI(text);
+    const reply = await callAI(text);
 
-    // 删除“思考中”
     chat.lastChild.remove();
-
-    addMsg(response, "ai");
+    addMsg(reply, "ai");
 }
 </script>
 
