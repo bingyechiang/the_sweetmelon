@@ -1,207 +1,310 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
+
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-<title>容器_器容 | tgc.qzz.io</title>
+    <meta charset="UTF-8">
 
-<link rel="stylesheet" href="style.css">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>容器 | tgc.qzz.io</title>
+
+    <link rel="stylesheet"
+          href="style.css">
+
 </head>
 
 <body>
 
-<div class="bg"></div>
+    <!-- 导航栏 -->
 
-<header class="nav">
+    <header class="navbar">
 
-    <div class="logo">
-        容器_器容
-    </div>
+        <div class="nav-logo">
 
-    <nav>
+            容器
 
-        <a href="#projects">
-            项目
-        </a>
-
-        <a href="#videos">
-            视频
-        </a>
-
-        <a href="#timeline">
-            动态
-        </a>
-
-        <a href="#about">
-            关于
-        </a>
-
-    </nav>
-
-</header>
-
-<section class="hero">
-
-<span class="badge">
-JungChi_RongQi / container
-</span>
-
-<h1>
-容器_器容
-</h1>
-
-<p>
-Minecraft 创作者 · 独立开发者
-<br>
-记录项目、视频与各种有趣的想法。
-</p>
-
-<div class="hero-buttons">
-
-<a class="btn btn-primary" href="#projects">
-查看项目
-</a>
-
-<a class="btn btn-secondary" href="#videos">
-浏览视频
-</a>
-
-</div>
-
-</section>
-
-<section class="stats">
-
-    <div>
-        <h2>4+</h2>
-        <span>项目</span>
-    </div>
-
-    <div>
-        <h2>10+</h2>
-        <span>视频</span>
-    </div>
-
-    <div>
-        <h2>2024</h2>
-        <span>开始</span>
-    </div>
-
-</section>
-
-<section id="projects" class="section">
-
-    <h2>项目中心</h2>
-
-    <div class="cards">
-
-        <div class="card">
-            <h3>Mods</h3>
-            <p>Minecraft 模组搜索器</p>
         </div>
 
-        <div class="card">
-            <h3>Note</h3>
-            <p>在线记事本</p>
+        <nav>
+
+            <a href="/">主页</a>
+
+            <a href="/video/">视频</a>
+
+            <a href="/tool/">工具</a>
+
+            <a href="/download/">下载</a>
+
+        </nav>
+
+    </header>
+
+    <!-- Hero -->
+
+    <section class="hero">
+
+        <!-- Minecraft Logo -->
+
+        <img src="/pic/minecraft-logo.png"
+             class="mc-logo"
+             alt="Minecraft Logo">
+
+        <!-- 头像 -->
+
+        <img src="/pic/敬请期待.png"
+             class="avatar"
+             alt="容器头像">
+
+        <h1>
+
+            容器
+
+        </h1>
+
+        <div class="subtitle">
+
+            JungChi_RongQi / container
+
         </div>
 
-        <div class="card">
-            <h3>Download</h3>
-            <p>资源下载页</p>
-        </div>
+        <p class="hero-text">
 
-        <div class="card">
-            <h3>北境</h3>
-            <p>Minecraft 内容计划</p>
-        </div>
+            一个围绕 Minecraft 的个人站点。
 
-    </div>
-
-</section>
-
-<section id="videos" class="section">
-
-    <h2>视频中心</h2>
-
-    <div class="panel">
-
-        这里以后嵌入：
-
-        <br><br>
-
-        B站
-
-        <br>
-
-        小红书
-
-        <br>
-
-        YouTube
-
-    </div>
-
-</section>
-
-<section id="timeline" class="section">
-
-    <h2>开发日志</h2>
-
-    <div class="timeline">
-
-        <div class="entry">
-            2026.06 - 重构 tgc.qzz.io
-        </div>
-
-        <div class="entry">
-            2026.06 - 开发 Mods
-        </div>
-
-        <div class="entry">
-            2026.05 - Minecraft 视频更新
-        </div>
-
-    </div>
-
-</section>
-
-<section id="about" class="section">
-
-    <h2>关于</h2>
-
-    <div class="panel">
-
-        <p>
-            <strong>昵称：</strong>
-            容器_器容
         </p>
 
-        <p>
-            <strong>英文：</strong>
-            JungChi_RongQi
-        </p>
+        <div class="hero-buttons">
 
-        <p>
-            <strong>别名：</strong>
-            container
-        </p>
+            <a href="/video/"
+               class="btn primary">
 
-        <p>
-            Minecraft · 开发 · 创作
-        </p>
+                观看视频
 
-    </div>
+            </a>
 
-</section>
+            <a href="/tool/"
+               class="btn secondary">
 
-<footer>
+                模组下载
 
-    © 2024-2026 容器_器容
+            </a>
 
-</footer>
+        </div>
 
-<script src="script.js"></script>
+    </section>
+
+    <!-- 我在做什么 -->
+
+    <section class="section">
+
+        <h2>
+
+            我在做什么
+
+        </h2>
+
+        <div class="card-grid">
+
+            <a href="/video/"
+               class="card">
+
+                <img src="/pic/敬请期待.png">
+
+                <h3>视频</h3>
+
+                <p>
+
+                    Minecraft 实况<br>
+
+                    机械动力<br>
+
+                    整合包体验
+
+                </p>
+
+            </a>
+
+            <a href="/tool/"
+               class="card">
+
+                <img src="/pic/敬请期待.png">
+
+                <h3>模组下载</h3>
+
+                <p>
+
+                    Modrinth<br>
+
+                    CurseForge<br>
+
+                    整合包资源
+
+                </p>
+
+            </a>
+
+            <a href="/download/"
+               class="card">
+
+                <img src="/pic/敬请期待.png">
+
+                <h3>下载中心</h3>
+
+                <p>
+
+                    文件分享<br>
+
+                    资源整理<br>
+
+                    实用工具
+
+                </p>
+
+            </a>
+
+            <a href="/lab/"
+               class="card">
+
+                <img src="/pic/敬请期待.png">
+
+                <h3>实验室</h3>
+
+                <p>
+
+                    新想法<br>
+
+                    小工具<br>
+
+                    网页实验
+
+                </p>
+
+            </a>
+
+        </div>
+
+    </section>
+
+    <!-- 最近进展 -->
+
+    <section class="section">
+
+        <h2>
+
+            最近进展
+
+        </h2>
+
+        <div class="timeline">
+
+            <div class="timeline-item">
+
+                <span>
+
+                    2026.06.13
+
+                </span>
+
+                <p>
+
+                    正在开发模组下载器
+
+                </p>
+
+            </div>
+
+            <div class="timeline-item">
+
+                <span>
+
+                    2026.06.08
+
+                </span>
+
+                <p>
+
+                    机械动力系列筹备中
+
+                </p>
+
+            </div>
+
+            <div class="timeline-item">
+
+                <span>
+
+                    2026.05.27
+
+                </span>
+
+                <p>
+
+                    网站结构重构
+
+                </p>
+
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- 个人介绍 -->
+
+    <section class="section">
+
+        <h2>
+
+            关于我
+
+        </h2>
+
+        <div class="about-box">
+
+            <h3>
+
+                容器
+
+            </h3>
+
+            <p>
+
+                JungChi_RongQi
+
+            </p>
+
+            <p>
+
+                container
+
+            </p>
+
+            <br>
+
+            <p>
+
+                喜欢 Minecraft，
+
+                偶尔做视频，
+
+                偶尔折腾网站。
+
+            </p>
+
+        </div>
+
+    </section>
+
+    <footer>
+
+        © 2026 容器
+
+    </footer>
+
+    <script src="script.js"></script>
 
 </body>
+
 </html>
