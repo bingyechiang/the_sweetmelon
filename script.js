@@ -1,243 +1,298 @@
-// =====================
-// 深浅色主题
-// =====================
+/* =====================================
+   容器主页脚本 v1
+===================================== */
 
-const themeBtn =
-document.getElementById(
-    "theme-toggle"
-);
+document.addEventListener("DOMContentLoaded", () => {
 
-const savedTheme =
-localStorage.getItem("theme");
+    initNavbar();
 
-if(savedTheme === "light"){
+    initScrollReveal();
 
-    document.body.classList.add(
-        "light"
-    );
+    initImageFade();
 
-    if(themeBtn){
-        themeBtn.innerHTML = "☀️";
-    }
-}
+    initSmoothAnchor();
 
-if(themeBtn){
+    initStats();
 
-    themeBtn.addEventListener(
-        "click",
-        () => {
+    initParallax();
 
-            document.body.classList.toggle(
-                "light"
-            );
+});
 
-            const isLight =
-            document.body.classList.contains(
-                "light"
-            );
+/* =====================================
+   导航栏滚动效果
+===================================== */
 
-            localStorage.setItem(
-                "theme",
-                isLight
-                    ? "light"
-                    : "dark"
-            );
+function initNavbar() {
 
-            themeBtn.innerHTML =
-                isLight
-                ? "☀️"
-                : "🌙";
-        }
-    );
-}
+    const navbar = document.querySelector(".navbar");
 
-// =====================
-// 导航栏动态毛玻璃
-// =====================
+    if (!navbar) return;
 
-const nav =
-document.querySelector(".nav");
+    window.addEventListener("scroll", () => {
 
-window.addEventListener(
-    "scroll",
-    () => {
+        if (window.scrollY > 50) {
 
-        if(window.scrollY > 50){
+            navbar.style.background =
+                "rgba(255,255,255,.90)";
 
-            nav.style.background =
-            "rgba(10,10,20,.85)";
+            navbar.style.boxShadow =
+                "0 8px 24px rgba(0,0,0,.08)";
 
-            nav.style.backdropFilter =
-            "blur(28px)";
-        }
-        else{
+        } else {
 
-            nav.style.background =
-            "rgba(10,10,20,.4)";
-        }
-    }
-);
+            navbar.style.background =
+                "rgba(255,255,255,.72)";
 
-// =====================
-// 页面滚动动画
-// =====================
+            navbar.style.boxShadow =
+                "none";
 
-const observer =
-new IntersectionObserver(
-
-(entries)=>{
-
-    entries.forEach(entry=>{
-
-        if(entry.isIntersecting){
-
-            entry.target.classList.add(
-                "show"
-            );
         }
 
     });
 
-},
-{
-    threshold:0.15
-});
+}
 
-document
-.querySelectorAll(
-".card,.panel,.entry,.stats div"
-)
-.forEach(el=>{
+/* =====================================
+   元素滚动出现动画
+===================================== */
 
-    observer.observe(el);
+function initScrollReveal() {
 
-});
+    const targets = document.querySelectorAll(
 
-// =====================
-// 数字滚动动画
-// =====================
+        ".featured-video," +
+        ".tool-card," +
+        ".timeline-item," +
+        "footer"
 
-function animateNumber(
-element,
-target
-){
+    );
+
+    const observer = new IntersectionObserver(
+
+        entries => {
+
+            entries.forEach(entry => {
+
+                if (entry.isIntersecting) {
+
+                    entry.target.classList.add("show");
+
+                }
+
+            });
+
+        },
+
+        {
+            threshold: 0.1
+        }
+
+    );
+
+    targets.forEach(el => {
+
+        el.classList.add("hidden");
+
+        observer.observe(el);
+
+    });
+
+}
+
+/* =====================================
+   图片淡入
+===================================== */
+
+function initImageFade() {
+
+    document
+        .querySelectorAll("img")
+        .forEach(img => {
+
+            if (img.complete) {
+
+                img.style.opacity = "1";
+
+                return;
+
+            }
+
+            img.style.opacity = "0";
+
+            img.onload = () => {
+
+                img.animate(
+
+                    [
+                        {
+                            opacity: 0
+                        },
+
+                        {
+                            opacity: 1
+                        }
+                    ],
+
+                    {
+                        duration: 700,
+                        fill: "forwards"
+                    }
+
+                );
+
+            };
+
+        });
+
+}
+
+/* =====================================
+   平滑滚动
+===================================== */
+
+function initSmoothAnchor() {
+
+    document
+        .querySelectorAll('a[href^="#"]')
+        .forEach(link => {
+
+            link.addEventListener(
+
+                "click",
+
+                function (e) {
+
+                    const target =
+                        document.querySelector(
+                            this.getAttribute("href")
+                        );
+
+                    if (!target) return;
+
+                    e.preventDefault();
+
+                    target.scrollIntoView({
+
+                        behavior: "smooth"
+
+                    });
+
+                }
+
+            );
+
+        });
+
+}
+
+/* =====================================
+   数字动画（预留）
+===================================== */
+
+function animateNumber(element, target) {
 
     let current = 0;
 
-    const speed =
-    target / 60;
+    const duration = 1200;
 
-    const timer =
-    setInterval(()=>{
+    const increment =
+        target / (duration / 16);
 
-        current += speed;
+    const timer = setInterval(() => {
 
-        if(current >= target){
+        current += increment;
+
+        if (current >= target) {
 
             current = target;
 
             clearInterval(timer);
+
         }
 
         element.textContent =
-        Math.floor(current);
+            Math.floor(current);
 
-    },16);
+    }, 16);
+
 }
 
-document
-.querySelectorAll(
-".stats h2"
-)
-.forEach(stat=>{
+function initStats() {
 
-    const value =
-    parseInt(
-        stat.textContent
-    );
+    document
+        .querySelectorAll("[data-count]")
+        .forEach(el => {
 
-    if(
-        !isNaN(value)
-    ){
+            const value =
+                Number(
+                    el.dataset.count
+                );
 
-        animateNumber(
-            stat,
-            value
-        );
-    }
-
-});
-
-// =====================
-// 鼠标光晕
-// =====================
-
-const glow =
-document.createElement("div");
-
-glow.id = "cursor-glow";
-
-document.body.appendChild(
-    glow
-);
-
-window.addEventListener(
-    "mousemove",
-    e => {
-
-        glow.style.left =
-        e.clientX + "px";
-
-        glow.style.top =
-        e.clientY + "px";
-    }
-);
-
-// =====================
-// 页面加载动画
-// =====================
-
-window.addEventListener(
-    "load",
-    ()=>{
-
-        document.body.classList.add(
-            "loaded"
-        );
-    }
-);
-
-// =====================
-// 平滑滚动
-// =====================
-
-document
-.querySelectorAll(
-'a[href^="#"]'
-)
-.forEach(link=>{
-
-    link.addEventListener(
-        "click",
-        e=>{
-
-            e.preventDefault();
-
-            const target =
-            document.querySelector(
-                link.getAttribute(
-                    "href"
-                )
+            animateNumber(
+                el,
+                value
             );
 
-            if(target){
+        });
 
-                target.scrollIntoView({
-                    behavior:"smooth"
-                });
-            }
+}
+
+/* =====================================
+   Hero轻微视差
+===================================== */
+
+function initParallax() {
+
+    const hero =
+        document.querySelector(".hero");
+
+    if (!hero) return;
+
+    window.addEventListener(
+
+        "mousemove",
+
+        e => {
+
+            const x =
+                (e.clientX / window.innerWidth - 0.5);
+
+            const y =
+                (e.clientY / window.innerHeight - 0.5);
+
+            hero.style.transform =
+
+                `translate(
+                    ${x * 8}px,
+                    ${y * 8}px
+                )`;
 
         }
+
     );
 
-});
+}
+
+/* =====================================
+   控制台彩蛋
+===================================== */
+
+console.log(`
+
+██╗  ██╗
+██║  ██║
+███████║
+╚════██║
+     ██║
+     ╚═╝
+
+容器
+
+JungChi_RongQi
+container
+
+Minecraft 玩家 · 内容创作者
+
+tgc.qzz.io
+
+`);
