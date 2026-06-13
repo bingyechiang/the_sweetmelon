@@ -1,3 +1,15 @@
 body{
-    background:red !important;
+    background:#f6f8fb;
+}
+
+.hero{
+    background:red;
+}
+
+.navbar{
+    background:blue;
+}
+
+.section{
+    background:yellow;
 }
