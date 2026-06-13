@@ -1,199 +1,662 @@
 /* =========================
-   导航栏滚动效果
+   全局
 ========================= */
 
-const navbar = document.querySelector(".navbar");
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+}
 
-window.addEventListener("scroll", () => {
+html{
+    scroll-behavior:smooth;
+}
 
-    if (window.scrollY > 80) {
+:root{
 
-        navbar.style.background =
-            "rgba(255,255,255,.92)";
+    --bg:#f6f8fb;
 
-        navbar.style.boxShadow =
-            "0 8px 30px rgba(0,0,0,.08)";
-    }
+    --card:#ffffff;
 
-    else {
+    --text:#111827;
 
-        navbar.style.background =
-            "rgba(255,255,255,.75)";
+    --sub:#6b7280;
 
-        navbar.style.boxShadow =
-            "none";
-    }
+    --border:#e5e7eb;
 
-});
+    --primary:#2563eb;
 
-/* =========================
-   卡片淡入动画
-========================= */
+    --shadow:
+    0 10px 30px rgba(0,0,0,.06);
+}
 
-const observer =
-new IntersectionObserver(
+body{
 
-    entries => {
+    font-family:
+    "SF Pro Display",
+    "PingFang SC",
+    "Microsoft YaHei",
+    sans-serif;
 
-        entries.forEach(entry => {
+    background:var(--bg);
 
-            if (entry.isIntersecting) {
+    color:var(--text);
 
-                entry.target.classList.add("show");
-
-            }
-
-        });
-
-    },
-
-    {
-        threshold:0.12
-    }
-
-);
-
-document
-.querySelectorAll(
-    ".card,.timeline-item,.about-box"
-)
-.forEach(el => {
-
-    el.classList.add("hidden");
-
-    observer.observe(el);
-
-});
-
-/* =========================
-   Hero轻微视差
-========================= */
-
-const hero =
-document.querySelector(".hero");
-
-window.addEventListener("mousemove", e => {
-
-    const x =
-        (e.clientX / window.innerWidth - 0.5);
-
-    const y =
-        (e.clientY / window.innerHeight - 0.5);
-
-    hero.style.transform =
-
-        `translate(
-            ${x * 10}px,
-            ${y * 10}px
-        )`;
-
-});
-
-/* =========================
-   鼠标光晕
-========================= */
-
-const glow =
-document.createElement("div");
-
-glow.className = "cursor-glow";
-
-document.body.appendChild(glow);
-
-document.addEventListener(
-    "mousemove",
-    e => {
-
-        glow.style.left =
-            e.clientX + "px";
-
-        glow.style.top =
-            e.clientY + "px";
-
-    }
-);
-
-/* =========================
-   图片淡入
-========================= */
-
-document
-.querySelectorAll("img")
-.forEach(img => {
-
-    img.style.opacity = "0";
-
-    img.onload = () => {
-
-        img.animate(
-
-            [
-                {
-                    opacity:0
-                },
-                {
-                    opacity:1
-                }
-            ],
-
-            {
-                duration:800,
-                fill:"forwards"
-            }
-
-        );
-
-    };
-
-});
-
-/* =========================
-   统计数字动画（预留）
-========================= */
-
-function animateNumber(
-    element,
-    target
-){
-
-    let current = 0;
-
-    const step =
-        target / 60;
-
-    const timer =
-    setInterval(() => {
-
-        current += step;
-
-        if(current >= target){
-
-            current = target;
-
-            clearInterval(timer);
-        }
-
-        element.textContent =
-            Math.floor(current);
-
-    },16);
-
+    overflow-x:hidden;
 }
 
 /* =========================
-   控制台彩蛋
+   背景光效
 ========================= */
 
-console.log(
-`
-████████╗ ██████╗ ██████╗
-╚══██╔══╝██╔════╝██╔════╝
-   ██║   ██║  ███╗██║
-   ██║   ██║   ██║██║
-   ██║   ╚██████╔╝╚██████╗
-   ╚═╝    ╚═════╝  ╚═════╝
+body::before{
 
-容器
-JungChi_RongQi
-`
-);
+    content:"";
+
+    position:fixed;
+
+    top:-300px;
+    left:-300px;
+
+    width:800px;
+    height:800px;
+
+    background:
+    radial-gradient(
+        circle,
+        rgba(37,99,235,.12),
+        transparent 70%
+    );
+
+    pointer-events:none;
+
+    z-index:-2;
+}
+
+body::after{
+
+    content:"";
+
+    position:fixed;
+
+    right:-400px;
+    bottom:-400px;
+
+    width:900px;
+    height:900px;
+
+    background:
+    radial-gradient(
+        circle,
+        rgba(34,197,94,.08),
+        transparent 70%
+    );
+
+    pointer-events:none;
+
+    z-index:-2;
+}
+
+/* =========================
+   导航栏
+========================= */
+
+.navbar{
+
+    position:fixed;
+
+    top:0;
+
+    left:0;
+
+    width:100%;
+
+    height:72px;
+
+    padding:0 8%;
+
+    display:flex;
+
+    justify-content:space-between;
+
+    align-items:center;
+
+    backdrop-filter:blur(20px);
+
+    background:
+    rgba(255,255,255,.72);
+
+    border-bottom:
+    1px solid rgba(0,0,0,.04);
+
+    z-index:999;
+}
+
+.logo{
+
+    font-size:24px;
+
+    font-weight:700;
+}
+
+.navbar nav{
+
+    display:flex;
+
+    gap:32px;
+}
+
+.navbar nav a{
+
+    text-decoration:none;
+
+    color:#444;
+
+    font-weight:600;
+
+    transition:.25s;
+}
+
+.navbar nav a:hover{
+
+    color:var(--primary);
+}
+
+/* =========================
+   Hero
+========================= */
+
+.hero{
+
+    min-height:100vh;
+
+    display:flex;
+
+    flex-direction:column;
+
+    justify-content:center;
+
+    align-items:center;
+
+    text-align:center;
+
+    padding:120px 20px 80px;
+}
+
+.minecraft-logo{
+
+    width:320px;
+
+    max-width:90%;
+
+    margin-bottom:30px;
+}
+
+.avatar{
+
+    width:180px;
+
+    height:180px;
+
+    object-fit:cover;
+
+    border-radius:50%;
+
+    border:6px solid white;
+
+    box-shadow:
+    0 20px 40px rgba(0,0,0,.10);
+
+    margin-bottom:30px;
+}
+
+.hero h1{
+
+    font-size:
+    clamp(
+        64px,
+        8vw,
+        120px
+    );
+
+    font-weight:800;
+
+    line-height:1;
+}
+
+.nickname{
+
+    margin-top:15px;
+
+    color:var(--sub);
+
+    font-size:18px;
+}
+
+.hero p{
+
+    margin-top:20px;
+
+    font-size:22px;
+
+    color:#444;
+}
+
+/* =========================
+   按钮
+========================= */
+
+.hero-buttons{
+
+    margin-top:40px;
+
+    display:flex;
+
+    gap:18px;
+
+    flex-wrap:wrap;
+}
+
+.btn{
+
+    text-decoration:none;
+
+    padding:
+    16px 36px;
+
+    border-radius:18px;
+
+    font-size:17px;
+
+    font-weight:600;
+
+    transition:.3s;
+}
+
+.btn-main{
+
+    background:var(--primary);
+
+    color:white;
+}
+
+.btn-main:hover{
+
+    transform:
+    translateY(-5px);
+
+    box-shadow:
+    0 15px 30px
+    rgba(37,99,235,.25);
+}
+
+.btn-sub{
+
+    background:white;
+
+    color:#333;
+
+    border:
+    1px solid var(--border);
+}
+
+.btn-sub:hover{
+
+    transform:
+    translateY(-5px);
+}
+
+.scroll-tip{
+
+    margin-top:80px;
+
+    font-size:28px;
+
+    color:#999;
+
+    animation:
+    bounce 2s infinite;
+}
+
+@keyframes bounce{
+
+    0%,100%{
+        transform:translateY(0);
+    }
+
+    50%{
+        transform:translateY(12px);
+    }
+}
+
+/* =========================
+   Section
+========================= */
+
+.section{
+
+    padding:
+    120px 8%;
+}
+
+.section h2{
+
+    text-align:center;
+
+    font-size:46px;
+
+    margin-bottom:50px;
+}
+
+/* =========================
+   最新视频
+========================= */
+
+.featured-video{
+
+    max-width:1100px;
+
+    margin:auto;
+
+    display:grid;
+
+    grid-template-columns:
+    1.3fr 1fr;
+
+    gap:40px;
+
+    background:white;
+
+    border-radius:30px;
+
+    overflow:hidden;
+
+    box-shadow:var(--shadow);
+}
+
+.featured-video img{
+
+    width:100%;
+
+    height:100%;
+
+    object-fit:cover;
+}
+
+.featured-content{
+
+    padding:50px;
+
+    display:flex;
+
+    flex-direction:column;
+
+    justify-content:center;
+}
+
+.featured-content h3{
+
+    font-size:38px;
+
+    margin-bottom:20px;
+}
+
+.featured-content p{
+
+    color:var(--sub);
+
+    margin-bottom:25px;
+}
+
+.featured-content a{
+
+    color:var(--primary);
+
+    text-decoration:none;
+
+    font-weight:700;
+}
+
+/* =========================
+   工具卡片
+========================= */
+
+.tools-grid{
+
+    display:grid;
+
+    grid-template-columns:
+    repeat(
+        auto-fit,
+        minmax(250px,1fr)
+    );
+
+    gap:30px;
+}
+
+.tool-card{
+
+    text-decoration:none;
+
+    color:inherit;
+
+    background:white;
+
+    border-radius:26px;
+
+    overflow:hidden;
+
+    box-shadow:var(--shadow);
+
+    transition:.3s;
+}
+
+.tool-card:hover{
+
+    transform:
+    translateY(-10px);
+}
+
+.tool-card img{
+
+    width:100%;
+
+    aspect-ratio:16/9;
+
+    object-fit:cover;
+}
+
+.tool-card h3{
+
+    margin:25px 25px 10px;
+
+    font-size:28px;
+}
+
+.tool-card p{
+
+    margin:0 25px 25px;
+
+    color:var(--sub);
+}
+
+/* =========================
+   动态
+========================= */
+
+.timeline{
+
+    max-width:900px;
+
+    margin:auto;
+
+    display:flex;
+
+    flex-direction:column;
+
+    gap:24px;
+}
+
+.timeline-item{
+
+    background:white;
+
+    padding:28px;
+
+    border-radius:22px;
+
+    box-shadow:var(--shadow);
+
+    transition:.3s;
+}
+
+.timeline-item:hover{
+
+    transform:
+    translateX(8px);
+}
+
+.timeline-item span{
+
+    color:var(--primary);
+
+    font-weight:700;
+}
+
+.timeline-item h3{
+
+    margin-top:10px;
+
+    font-size:22px;
+}
+
+/* =========================
+   Footer
+========================= */
+
+footer{
+
+    text-align:center;
+
+    padding:80px 20px;
+
+    margin-top:80px;
+
+    border-top:
+    1px solid var(--border);
+}
+
+footer h3{
+
+    font-size:36px;
+
+    margin-bottom:10px;
+}
+
+footer p{
+
+    color:var(--sub);
+
+    margin-bottom:6px;
+}
+
+.copyright{
+
+    margin-top:20px;
+
+    color:#999;
+}
+
+/* =========================
+   动画
+========================= */
+
+.hidden{
+
+    opacity:0;
+
+    transform:
+    translateY(40px);
+
+    transition:
+    all .8s ease;
+}
+
+.show{
+
+    opacity:1;
+
+    transform:
+    translateY(0);
+}
+
+/* =========================
+   手机
+========================= */
+
+@media(max-width:900px){
+
+    .featured-video{
+
+        grid-template-columns:1fr;
+    }
+
+    .featured-content{
+
+        padding:30px;
+    }
+}
+
+@media(max-width:768px){
+
+    .navbar{
+
+        padding:0 20px;
+    }
+
+    .navbar nav{
+
+        gap:16px;
+    }
+
+    .navbar nav a{
+
+        font-size:14px;
+    }
+
+    .minecraft-logo{
+
+        width:240px;
+    }
+
+    .avatar{
+
+        width:130px;
+        height:130px;
+    }
+
+    .hero h1{
+
+        font-size:64px;
+    }
+
+    .hero p{
+
+        font-size:18px;
+    }
+
+    .section{
+
+        padding:90px 20px;
+    }
+
+    .section h2{
+
+        font-size:34px;
+    }
+
+    .featured-content h3{
+
+        font-size:28px;
+    }
+}
