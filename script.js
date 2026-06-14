@@ -1,262 +1,177 @@
-/* =====================================
-   容器主页脚本 v1
-===================================== */
+// =========================
+// Reveal Animation
+// =========================
 
-document.addEventListener("DOMContentLoaded", () => {
+const reveals = document.querySelectorAll(".reveal");
 
-    initNavbar();
+const observer = new IntersectionObserver(
 
-    initScrollReveal();
+    (entries) => {
 
-    initImageFade();
+        entries.forEach((entry) => {
 
-    initSmoothAnchor();
+            if (entry.isIntersecting) {
 
-    initStats();
+                entry.target.classList.add("show");
 
-    initParallax();
+            }
+
+        });
+
+    },
+
+    {
+        threshold: 0.15
+    }
+
+);
+
+reveals.forEach((item) => {
+
+    observer.observe(item);
 
 });
 
-/* =====================================
-   导航栏滚动效果
-===================================== */
+// =========================
+// Video Card Stagger
+// =========================
 
-function initNavbar() {
+const cards = document.querySelectorAll(".video-card");
 
-    const navbar = document.querySelector(".navbar");
+cards.forEach((card, index) => {
 
-    if (!navbar) return;
+    card.style.opacity = "0";
 
-    window.addEventListener("scroll", () => {
+    card.style.transform =
+        "translateY(30px)";
 
-        if (window.scrollY > 50) {
+    card.style.transition =
+        "all .6s ease";
 
-            navbar.style.background =
-                "rgba(255,255,255,.90)";
+    card.style.transitionDelay =
+        `${index * 0.08}s`;
+
+});
+
+const cardObserver = new IntersectionObserver(
+
+    (entries) => {
+
+        entries.forEach((entry) => {
+
+            if (entry.isIntersecting) {
+
+                entry.target.style.opacity = "1";
+
+                entry.target.style.transform =
+                    "translateY(0)";
+
+            }
+
+        });
+
+    },
+
+    {
+        threshold: 0.1
+    }
+
+);
+
+cards.forEach((card) => {
+
+    cardObserver.observe(card);
+
+});
+
+// =========================
+// Navbar Shadow On Scroll
+// =========================
+
+const navbar =
+    document.querySelector(".navbar");
+
+window.addEventListener(
+
+    "scroll",
+
+    () => {
+
+        if (window.scrollY > 20) {
 
             navbar.style.boxShadow =
-                "0 8px 24px rgba(0,0,0,.08)";
+                "0 10px 30px rgba(0,0,0,.06)";
 
         } else {
-
-            navbar.style.background =
-                "rgba(255,255,255,.72)";
 
             navbar.style.boxShadow =
                 "none";
 
         }
 
-    });
+    }
 
-}
+);
 
-/* =====================================
-   元素滚动出现动画
-===================================== */
+// =========================
+// Smooth Anchor
+// =========================
 
-function initScrollReveal() {
+document.querySelectorAll('a[href^="#"]')
+.forEach(anchor => {
 
-    const targets = document.querySelectorAll(
+    anchor.addEventListener(
 
-        ".featured-video," +
-        ".tool-card," +
-        ".timeline-item," +
-        "footer"
+        "click",
 
-    );
+        function(e){
 
-    const observer = new IntersectionObserver(
+            e.preventDefault();
 
-        entries => {
+            const target =
+                document.querySelector(
+                    this.getAttribute("href")
+                );
 
-            entries.forEach(entry => {
+            if(target){
 
-                if (entry.isIntersecting) {
+                target.scrollIntoView({
 
-                    entry.target.classList.add("show");
+                    behavior:"smooth"
 
-                }
-
-            });
-
-        },
-
-        {
-            threshold: 0.1
-        }
-
-    );
-
-    targets.forEach(el => {
-
-        el.classList.add("hidden");
-
-        observer.observe(el);
-
-    });
-
-}
-
-/* =====================================
-   图片淡入
-===================================== */
-
-function initImageFade() {
-
-    document
-        .querySelectorAll("img")
-        .forEach(img => {
-
-            if (img.complete) {
-
-                img.style.opacity = "1";
-
-                return;
+                });
 
             }
 
-            img.style.opacity = "0";
-
-            img.onload = () => {
-
-                img.animate(
-
-                    [
-                        {
-                            opacity: 0
-                        },
-
-                        {
-                            opacity: 1
-                        }
-                    ],
-
-                    {
-                        duration: 700,
-                        fill: "forwards"
-                    }
-
-                );
-
-            };
-
-        });
-
-}
-
-/* =====================================
-   平滑滚动
-===================================== */
-
-function initSmoothAnchor() {
-
-    document
-        .querySelectorAll('a[href^="#"]')
-        .forEach(link => {
-
-            link.addEventListener(
-
-                "click",
-
-                function (e) {
-
-                    const target =
-                        document.querySelector(
-                            this.getAttribute("href")
-                        );
-
-                    if (!target) return;
-
-                    e.preventDefault();
-
-                    target.scrollIntoView({
-
-                        behavior: "smooth"
-
-                    });
-
-                }
-
-            );
-
-        });
-
-}
-
-/* =====================================
-   数字动画（预留）
-===================================== */
-
-function animateNumber(element, target) {
-
-    let current = 0;
-
-    const duration = 1200;
-
-    const increment =
-        target / (duration / 16);
-
-    const timer = setInterval(() => {
-
-        current += increment;
-
-        if (current >= target) {
-
-            current = target;
-
-            clearInterval(timer);
-
         }
 
-        element.textContent =
-            Math.floor(current);
+    );
 
-    }, 16);
+});
 
-}
+// =========================
+// Hero Fade
+// =========================
 
-function initStats() {
+window.addEventListener(
 
-    document
-        .querySelectorAll("[data-count]")
-        .forEach(el => {
+    "load",
 
-            const value =
-                Number(
-                    el.dataset.count
-                );
+    () => {
 
-            animateNumber(
-                el,
-                value
-            );
+        document
+            .querySelector(".hero")
+            .classList.add("show");
 
-        });
+    }
 
-}
+);
 
-/* =====================================
-   控制台彩蛋
-===================================== */
+// =========================
+// Console
+// =========================
 
-console.log(`
-
-██╗  ██╗
-██║  ██║
-███████║
-╚════██║
-     ██║
-     ╚═╝
-
-容器
-
-JungChi_RongQi
-container
-
-Minecraft 玩家 · 内容创作者
-
-tgc.qzz.io
-
-`);
+console.log(
+    "%cContainer Website Loaded",
+    "font-size:16px;color:#2563eb;font-weight:bold;"
+);
