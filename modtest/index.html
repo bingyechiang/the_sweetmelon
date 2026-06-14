@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
+
 <head>
 
 <meta charset="UTF-8">
@@ -12,7 +13,7 @@ content="width=device-width, initial-scale=1.0">
 
 <meta
 name="description"
-content="Minecraft 模组、整合包搜索与下载">
+content="Minecraft 模组搜索与下载中心">
 
 <link
 rel="stylesheet"
@@ -22,83 +23,74 @@ href="/modtest/style.css">
 
 <body>
 
-<header class="topbar">
+<!-- 顶部导航 -->
 
-    <div class="topbar-left">
+<header class="navbar">
+
+    <div class="nav-container">
 
         <a
-        class="brand"
-        href="/modtest/">
+        href="/"
+        class="nav-logo">
 
-            MMC V2
+            TGC
 
         </a>
 
-    </div>
+        <nav class="nav-links">
 
-    <div class="topbar-right">
+            <a href="/">
+                首页
+            </a>
 
-        <button
-        class="nav-btn"
-        onclick="showFavorites()">
+            <a href="/download">
+                下载站
+            </a>
 
-            ⭐ 收藏夹
+            <a href="/modtest/ai">
+                AI推荐
+            </a>
 
-        </button>
+            <a href="/about">
+                关于
+            </a>
 
-        <button
-        class="nav-btn"
-        onclick="toggleHistory()">
-
-            🕒 历史
-
-        </button>
-
-        <button
-        class="nav-btn ai-btn">
-
-            🤖 AI推荐
-            <span class="coming-soon">
-                即将推出
-            </span>
-
-        </button>
+        </nav>
 
     </div>
 
 </header>
 
-<main class="page">
+<!-- 主体 -->
+
+<main class="container">
 
     <!-- Minecraft Logo -->
 
-    <section class="hero">
+    <section class="logo-section">
 
         <img
-        class="minecraft-logo"
         src="/pic/minecraft-logo.png"
-        alt="Minecraft">
+        alt="Minecraft"
 
-        <p class="hero-subtitle">
-
-            Minecraft 模组、整合包、
-            依赖与下载中心
-
-        </p>
+        class="minecraft-logo">
 
     </section>
 
-    <!-- 搜索区域 -->
+    <!-- 搜索区 -->
 
-    <section class="search-panel">
+    <section class="search-section">
 
         <div class="search-box">
 
             <input
             id="searchInput"
+
             type="text"
+
             autocomplete="off"
-            placeholder="搜索模组、整合包..."
+
+            placeholder="搜索模组、整合包、作者..."
 
             onkeydown="
             if(event.key==='Enter')
@@ -118,8 +110,8 @@ href="/modtest/style.css">
 
         <div
         id="historyPanel"
-        class="history-panel"
-        style="display:none">
+
+        class="history-panel">
 
         </div>
 
@@ -149,12 +141,12 @@ href="/modtest/style.css">
                     全部加载器
                 </option>
 
-                <option value="fabric">
-                    Fabric
-                </option>
-
                 <option value="forge">
                     Forge
+                </option>
+
+                <option value="fabric">
+                    Fabric
                 </option>
 
                 <option value="neoforge">
@@ -178,19 +170,13 @@ href="/modtest/style.css">
                 <option>1.21.6</option>
                 <option>1.21.5</option>
                 <option>1.21.4</option>
-                <option>1.21.3</option>
-                <option>1.21.2</option>
                 <option>1.21.1</option>
 
                 <option>1.20.6</option>
-                <option>1.20.5</option>
                 <option>1.20.4</option>
-                <option>1.20.3</option>
-                <option>1.20.2</option>
                 <option>1.20.1</option>
 
                 <option>1.19.4</option>
-                <option>1.19.3</option>
                 <option>1.19.2</option>
 
                 <option>1.18.2</option>
@@ -225,45 +211,30 @@ href="/modtest/style.css">
 
         </div>
 
-    </section>
+        <!-- 快捷功能 -->
 
-    <!-- 热门模组 -->
+        <div class="quick-actions">
 
-    <section class="section">
+            <button
+            onclick="showFavorites()">
 
-        <div class="section-title">
+                收藏夹
 
-            🔥 热门模组
+            </button>
 
-        </div>
+            <button
+            onclick="toggleHistory()">
 
-        <div
-        id="hotMods"
-        class="hot-mods">
+                搜索历史
 
-            加载中...
+            </button>
 
-        </div>
+            <button
+            disabled>
 
-    </section>
+                AI推荐（开发中）
 
-    <!-- 收藏夹 -->
-
-    <section
-    id="favoriteSection"
-
-    class="section"
-
-    style="display:none">
-
-        <div class="section-title">
-
-            ⭐ 我的收藏
-
-        </div>
-
-        <div
-        id="favoriteList">
+            </button>
 
         </div>
 
@@ -281,6 +252,25 @@ href="/modtest/style.css">
 
     </section>
 
+    <!-- 收藏夹区域 -->
+
+    <section
+    id="favoriteSection"
+
+    style="display:none">
+
+        <h2 class="section-title">
+
+            我的收藏
+
+        </h2>
+
+        <div id="favoriteList">
+
+        </div>
+
+    </section>
+
     <!-- 搜索结果 -->
 
     <section>
@@ -291,16 +281,11 @@ href="/modtest/style.css">
 
     </section>
 
-    <!-- 无限滚动加载 -->
+    <!-- 无限滚动触发器 -->
 
-    <section>
+    <div id="loadMoreTrigger">
 
-        <div
-        id="loadMoreTrigger">
-
-        </div>
-
-    </section>
+    </div>
 
 </main>
 
@@ -317,7 +302,7 @@ onclick="scrollToTop()">
 
 </button>
 
-<!-- 搜索结果模板 -->
+<!-- 模组卡片模板 -->
 
 <template
 id="projectCardTemplate">
