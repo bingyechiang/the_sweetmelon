@@ -1,5 +1,5 @@
 /* =========================
-   全局
+   Reset
 ========================= */
 
 *{
@@ -12,22 +12,50 @@ html{
     scroll-behavior:smooth;
 }
 
+:root{
+
+    --bg:#f7f8fa;
+
+    --card:#ffffff;
+
+    --text:#111827;
+
+    --sub:#6b7280;
+
+    --border:#e5e7eb;
+
+    --primary:#2563eb;
+
+    --shadow:
+    0 10px 30px rgba(0,0,0,.06);
+
+    --shadow-hover:
+    0 20px 50px rgba(0,0,0,.12);
+
+}
+
+/* =========================
+   Body
+========================= */
+
 body{
 
     font-family:
-        "SF Pro Display",
-        "PingFang SC",
-        "Microsoft YaHei",
-        sans-serif;
+    "SF Pro Display",
+    "PingFang SC",
+    "Microsoft YaHei",
+    sans-serif;
 
-    background:#f6f8fb;
+    background:var(--bg);
 
-    color:#1a1a1a;
+    color:var(--text);
 
     overflow-x:hidden;
 }
 
-/* 背景光效 */
+/* =========================
+   背景光效
+========================= */
 
 body::before{
 
@@ -35,23 +63,22 @@ body::before{
 
     position:fixed;
 
+    width:700px;
+    height:700px;
+
     top:-300px;
     left:-300px;
 
-    width:800px;
-    height:800px;
-
     background:
-
     radial-gradient(
         circle,
-        rgba(0,120,255,.12),
+        rgba(37,99,235,.10),
         transparent 70%
     );
 
-    pointer-events:none;
+    z-index:-1;
 
-    z-index:-2;
+    pointer-events:none;
 }
 
 body::after{
@@ -60,27 +87,26 @@ body::after{
 
     position:fixed;
 
-    right:-300px;
-    bottom:-300px;
+    width:800px;
+    height:800px;
 
-    width:900px;
-    height:900px;
+    right:-400px;
+    bottom:-400px;
 
     background:
-
     radial-gradient(
         circle,
-        rgba(0,255,180,.08),
+        rgba(59,130,246,.08),
         transparent 70%
     );
 
-    pointer-events:none;
+    z-index:-1;
 
-    z-index:-2;
+    pointer-events:none;
 }
 
 /* =========================
-   导航栏
+   Navbar
 ========================= */
 
 .navbar{
@@ -88,6 +114,8 @@ body::after{
     position:fixed;
 
     top:0;
+
+    left:0;
 
     width:100%;
 
@@ -101,10 +129,10 @@ body::after{
 
     justify-content:space-between;
 
-    backdrop-filter:blur(18px);
-
     background:
     rgba(255,255,255,.75);
+
+    backdrop-filter:blur(20px);
 
     border-bottom:
     1px solid rgba(0,0,0,.05);
@@ -112,13 +140,11 @@ body::after{
     z-index:999;
 }
 
-.nav-logo{
+.logo{
 
     font-size:24px;
 
-    font-weight:700;
-
-    letter-spacing:1px;
+    font-weight:800;
 }
 
 .navbar nav{
@@ -128,20 +154,20 @@ body::after{
     gap:30px;
 }
 
-.navbar a{
+.navbar nav a{
 
     text-decoration:none;
 
     color:#444;
 
-    font-weight:500;
+    font-weight:600;
 
     transition:.25s;
 }
 
-.navbar a:hover{
+.navbar nav a:hover{
 
-    color:#007aff;
+    color:var(--primary);
 }
 
 /* =========================
@@ -150,54 +176,59 @@ body::after{
 
 .hero{
 
-    min-height:100vh;
+    padding-top:140px;
+
+    padding-bottom:100px;
 
     display:flex;
 
     flex-direction:column;
 
-    justify-content:center;
-
     align-items:center;
 
     text-align:center;
-
-    padding:120px 20px 80px;
 }
 
-.mc-logo{
+.minecraft-logo{
 
-    width:280px;
+    width:420px;
 
-    max-width:80%;
+    max-width:85vw;
 
-    margin-bottom:30px;
+    height:auto;
+
+    display:block;
+
+    margin-bottom:40px;
 }
 
 .avatar{
 
-    width:150px;
+    width:180px;
 
-    height:150px;
-
-    border-radius:50%;
+    height:180px;
 
     object-fit:cover;
 
-    border:5px solid white;
+    object-position:center;
+
+    border-radius:50%;
+
+    border:6px solid white;
 
     box-shadow:
-    0 20px 40px rgba(0,0,0,.12);
+    0 15px 40px rgba(0,0,0,.12);
 
     margin-bottom:25px;
 }
 
 .hero h1{
 
-    font-size:clamp(
-        60px,
+    font-size:
+    clamp(
+        64px,
         8vw,
-        110px
+        100px
     );
 
     font-weight:800;
@@ -205,30 +236,26 @@ body::after{
     line-height:1;
 }
 
-.subtitle{
+.nickname{
 
-    margin-top:15px;
+    margin-top:12px;
 
-    color:#666;
+    color:var(--sub);
 
     font-size:18px;
 }
 
-.hero-text{
+.hero p{
 
-    margin-top:25px;
-
-    max-width:700px;
-
-    font-size:22px;
-
-    line-height:1.7;
+    margin-top:20px;
 
     color:#444;
+
+    font-size:22px;
 }
 
 /* =========================
-   按钮
+   Buttons
 ========================= */
 
 .hero-buttons{
@@ -237,11 +264,11 @@ body::after{
 
     display:flex;
 
-    gap:20px;
+    justify-content:center;
+
+    gap:18px;
 
     flex-wrap:wrap;
-
-    justify-content:center;
 }
 
 .btn{
@@ -249,223 +276,156 @@ body::after{
     text-decoration:none;
 
     padding:
-
     16px 34px;
 
-    border-radius:18px;
+    border-radius:16px;
 
-    font-size:17px;
+    font-weight:700;
 
-    font-weight:600;
-
-    transition:.3s;
+    transition:.25s;
 }
 
-.primary{
+.btn-main{
 
-    background:#007aff;
+    background:var(--primary);
 
     color:white;
 }
 
-.primary:hover{
+.btn-main:hover{
 
-    transform:
-    translateY(-4px);
+    transform:translateY(-4px);
 
     box-shadow:
-    0 15px 30px
-    rgba(0,122,255,.25);
+    0 12px 30px rgba(37,99,235,.25);
 }
 
-.secondary{
+.btn-sub{
 
     background:white;
 
     color:#333;
 
     border:
-    1px solid #ddd;
+    1px solid var(--border);
 }
 
-.secondary:hover{
+.btn-sub:hover{
 
-    transform:
-    translateY(-4px);
+    transform:translateY(-4px);
 }
 
 /* =========================
-   通用 Section
+   Section
 ========================= */
 
 .section{
 
     padding:
-
-    120px 8%;
+    100px 8%;
 }
 
 .section h2{
 
+    text-align:center;
+
     font-size:42px;
 
     margin-bottom:50px;
-
-    text-align:center;
 }
 
 /* =========================
-   卡片
+   Video Grid
 ========================= */
 
-.card-grid{
+.video-grid{
 
     display:grid;
 
     grid-template-columns:
+    repeat(3,1fr);
 
-    repeat(
-        auto-fit,
-        minmax(260px,1fr)
-    );
+    gap:28px;
 
-    gap:30px;
+    max-width:1400px;
+
+    margin:auto;
 }
 
-.card{
+.video-card{
 
     text-decoration:none;
 
     color:inherit;
 
-    background:white;
+    background:var(--card);
 
-    border-radius:28px;
+    border-radius:24px;
 
     overflow:hidden;
 
-    transition:.35s;
+    box-shadow:var(--shadow);
 
-    box-shadow:
-    0 10px 30px
-    rgba(0,0,0,.06);
+    transition:.3s;
 }
 
-.card:hover{
+.video-card:hover{
 
     transform:
     translateY(-10px);
 
     box-shadow:
-    0 25px 50px
-    rgba(0,0,0,.12);
+    var(--shadow-hover);
 }
 
-.card img{
+.video-card img{
 
     width:100%;
 
     aspect-ratio:16/9;
 
     object-fit:cover;
+
+    display:block;
 }
 
-.card h3{
+.video-card h3{
 
-    font-size:26px;
+    padding:20px;
 
-    margin:25px;
-}
+    font-size:20px;
 
-.card p{
-
-    margin:
-    0 25px 25px;
-
-    color:#666;
-
-    line-height:1.8;
+    text-align:center;
 }
 
 /* =========================
-   时间线
+   About
 ========================= */
 
-.timeline{
+.about-card{
 
     max-width:900px;
 
     margin:auto;
 
-    display:flex;
-
-    flex-direction:column;
-
-    gap:25px;
-}
-
-.timeline-item{
-
-    background:white;
-
-    padding:28px;
-
-    border-radius:22px;
-
-    box-shadow:
-    0 10px 25px
-    rgba(0,0,0,.05);
-}
-
-.timeline-item span{
-
-    color:#007aff;
-
-    font-weight:700;
-}
-
-.timeline-item p{
-
-    margin-top:10px;
-
-    color:#555;
-}
-
-/* =========================
-   关于
-========================= */
-
-.about-box{
-
-    max-width:800px;
-
-    margin:auto;
-
-    text-align:center;
-
     background:white;
 
     padding:50px;
 
-    border-radius:30px;
+    border-radius:28px;
 
-    box-shadow:
-    0 10px 30px
-    rgba(0,0,0,.05);
+    box-shadow:var(--shadow);
+
+    text-align:center;
 }
 
-.about-box h3{
+.about-card p{
 
-    font-size:40px;
+    margin-bottom:18px;
 
-    margin-bottom:10px;
-}
+    line-height:1.9;
 
-.about-box p{
-
-    line-height:1.8;
-
-    color:#555;
+    font-size:18px;
 }
 
 /* =========================
@@ -474,53 +434,136 @@ body::after{
 
 footer{
 
+    margin-top:80px;
+
+    padding:80px 20px;
+
     text-align:center;
 
-    padding:60px 20px;
+    border-top:
+    1px solid var(--border);
+}
 
-    color:#777;
+.footer-title{
+
+    font-size:34px;
+
+    font-weight:800;
+
+    margin-bottom:8px;
+}
+
+.footer-sub{
+
+    color:var(--sub);
+
+    margin-bottom:20px;
+}
+
+.copyright{
+
+    color:#9ca3af;
 }
 
 /* =========================
-   手机
+   Reveal Animation
+========================= */
+
+.reveal{
+
+    opacity:0;
+
+    transform:
+    translateY(40px);
+
+    transition:
+    opacity .8s ease,
+    transform .8s ease;
+}
+
+.reveal.show{
+
+    opacity:1;
+
+    transform:
+    translateY(0);
+}
+
+/* =========================
+   Mobile
 ========================= */
 
 @media(max-width:768px){
 
+    .navbar{
+
+        padding:0 20px;
+    }
+
     .navbar nav{
 
-        gap:18px;
+        gap:16px;
+    }
+
+    .navbar nav a{
+
+        font-size:14px;
+    }
+
+    .minecraft-logo{
+
+        width:260px;
+    }
+
+    .avatar{
+
+        width:130px;
+        height:130px;
     }
 
     .hero h1{
 
-        font-size:60px;
+        font-size:56px;
     }
 
-    .hero-text{
+    .hero p{
 
         font-size:18px;
     }
 
     .section{
 
-        padding:
-        90px 6%;
+        padding:80px 20px;
     }
 
     .section h2{
 
-        font-size:34px;
+        font-size:32px;
     }
 
-    .avatar{
+    .video-grid{
 
-        width:120px;
-        height:120px;
+        grid-template-columns:
+        repeat(2,1fr);
+
+        gap:16px;
     }
 
-    .mc-logo{
+    .video-card h3{
 
-        width:220px;
+        font-size:15px;
+
+        padding:12px;
     }
+
+    .about-card{
+
+        padding:30px 20px;
+    }
+
+    .about-card p{
+
+        font-size:16px;
+    }
+
 }
