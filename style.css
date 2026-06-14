@@ -1,6 +1,4 @@
-/* =========================
-   Reset
-========================= */
+/* ========= Reset ========= */
 
 *{
     margin:0;
@@ -14,12 +12,10 @@ html{
 
 :root{
 
-    --bg:#f7f8fa;
-
+    --bg:#f6f8fb;
     --card:#ffffff;
 
     --text:#111827;
-
     --sub:#6b7280;
 
     --border:#e5e7eb;
@@ -33,10 +29,6 @@ html{
     0 20px 50px rgba(0,0,0,.12);
 
 }
-
-/* =========================
-   Body
-========================= */
 
 body{
 
@@ -53,9 +45,7 @@ body{
     overflow-x:hidden;
 }
 
-/* =========================
-   背景光效
-========================= */
+/* ========= Background ========= */
 
 body::before{
 
@@ -63,11 +53,11 @@ body::before{
 
     position:fixed;
 
+    top:-250px;
+    left:-250px;
+
     width:700px;
     height:700px;
-
-    top:-300px;
-    left:-300px;
 
     background:
     radial-gradient(
@@ -87,16 +77,16 @@ body::after{
 
     position:fixed;
 
-    width:800px;
-    height:800px;
+    right:-350px;
+    bottom:-350px;
 
-    right:-400px;
-    bottom:-400px;
+    width:900px;
+    height:900px;
 
     background:
     radial-gradient(
         circle,
-        rgba(59,130,246,.08),
+        rgba(0,200,255,.08),
         transparent 70%
     );
 
@@ -105,16 +95,13 @@ body::after{
     pointer-events:none;
 }
 
-/* =========================
-   Navbar
-========================= */
+/* ========= Navbar ========= */
 
 .navbar{
 
     position:fixed;
 
     top:0;
-
     left:0;
 
     width:100%;
@@ -125,9 +112,9 @@ body::after{
 
     display:flex;
 
-    align-items:center;
-
     justify-content:space-between;
+
+    align-items:center;
 
     background:
     rgba(255,255,255,.75);
@@ -170,15 +157,13 @@ body::after{
     color:var(--primary);
 }
 
-/* =========================
-   Hero
-========================= */
+/* ========= Hero ========= */
 
 .hero{
 
     padding-top:140px;
 
-    padding-bottom:100px;
+    padding-bottom:120px;
 
     display:flex;
 
@@ -204,9 +189,9 @@ body::after{
 
 .avatar{
 
-    width:180px;
+    width:170px;
 
-    height:180px;
+    height:170px;
 
     object-fit:cover;
 
@@ -217,9 +202,9 @@ body::after{
     border:6px solid white;
 
     box-shadow:
-    0 15px 40px rgba(0,0,0,.12);
+    0 15px 40px rgba(0,0,0,.10);
 
-    margin-bottom:25px;
+    margin-bottom:24px;
 }
 
 .hero h1{
@@ -228,7 +213,7 @@ body::after{
     clamp(
         64px,
         8vw,
-        100px
+        110px
     );
 
     font-weight:800;
@@ -247,16 +232,14 @@ body::after{
 
 .hero p{
 
-    margin-top:20px;
-
-    color:#444;
+    margin-top:18px;
 
     font-size:22px;
+
+    color:#444;
 }
 
-/* =========================
-   Buttons
-========================= */
+/* ========= Buttons ========= */
 
 .hero-buttons{
 
@@ -264,9 +247,9 @@ body::after{
 
     display:flex;
 
-    justify-content:center;
-
     gap:18px;
+
+    justify-content:center;
 
     flex-wrap:wrap;
 }
@@ -276,7 +259,7 @@ body::after{
     text-decoration:none;
 
     padding:
-    16px 34px;
+    16px 32px;
 
     border-radius:16px;
 
@@ -315,9 +298,7 @@ body::after{
     transform:translateY(-4px);
 }
 
-/* =========================
-   Section
-========================= */
+/* ========= Section ========= */
 
 .section{
 
@@ -334,9 +315,7 @@ body::after{
     margin-bottom:50px;
 }
 
-/* =========================
-   Video Grid
-========================= */
+/* ========= Video ========= */
 
 .video-grid{
 
@@ -372,7 +351,7 @@ body::after{
 .video-card:hover{
 
     transform:
-    translateY(-10px);
+    translateY(-8px);
 
     box-shadow:
     var(--shadow-hover);
@@ -391,16 +370,14 @@ body::after{
 
 .video-card h3{
 
-    padding:20px;
-
-    font-size:20px;
+    padding:18px;
 
     text-align:center;
+
+    font-size:18px;
 }
 
-/* =========================
-   About
-========================= */
+/* ========= About ========= */
 
 .about-card{
 
@@ -421,16 +398,14 @@ body::after{
 
 .about-card p{
 
-    margin-bottom:18px;
-
     line-height:1.9;
+
+    margin-bottom:18px;
 
     font-size:18px;
 }
 
-/* =========================
-   Footer
-========================= */
+/* ========= Footer ========= */
 
 footer{
 
@@ -457,7 +432,7 @@ footer{
 
     color:var(--sub);
 
-    margin-bottom:20px;
+    margin-bottom:16px;
 }
 
 .copyright{
@@ -465,9 +440,7 @@ footer{
     color:#9ca3af;
 }
 
-/* =========================
-   Reveal Animation
-========================= */
+/* ========= Reveal ========= */
 
 .reveal{
 
@@ -477,8 +450,7 @@ footer{
     translateY(40px);
 
     transition:
-    opacity .8s ease,
-    transform .8s ease;
+    all .8s ease;
 }
 
 .reveal.show{
@@ -489,9 +461,7 @@ footer{
     translateY(0);
 }
 
-/* =========================
-   Mobile
-========================= */
+/* ========= Mobile ========= */
 
 @media(max-width:768px){
 
@@ -512,13 +482,13 @@ footer{
 
     .minecraft-logo{
 
-        width:260px;
+        width:240px;
     }
 
     .avatar{
 
-        width:130px;
-        height:130px;
+        width:120px;
+        height:120px;
     }
 
     .hero h1{
@@ -551,7 +521,7 @@ footer{
 
     .video-card h3{
 
-        font-size:15px;
+        font-size:14px;
 
         padding:12px;
     }
@@ -559,11 +529,6 @@ footer{
     .about-card{
 
         padding:30px 20px;
-    }
-
-    .about-card p{
-
-        font-size:16px;
     }
 
 }
