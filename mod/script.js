@@ -1,23 +1,6 @@
 const API = "/api/ai";
 
-let lastData = null;
-
-/* =========================
-   初始化
-========================= */
-
-document.addEventListener("DOMContentLoaded", () => {
-
-    const input =
-        document.getElementById("searchInput");
-
-    input.addEventListener("keydown", (e) => {
-        if (e.key === "Enter") runAI();
-    });
-
-    restoreSession();
-
-});
+let last = null;
 
 /* =========================
    AI入口
@@ -35,209 +18,124 @@ async function runAI() {
 
     showLoading();
 
-    try {
+    const res =
+        await fetch(API, {
+            method:"POST",
+            headers:{
+                "Content-Type":"application/json"
+            },
+            body:JSON.stringify({ prompt })
+        });
 
-        const res =
-            await fetch(API, {
-                method: "POST",
-                headers: {
-                    "Content-Type": "application/json"
-                },
-                body: JSON.stringify({ prompt })
-            });
+    const data =
+        await res.json();
 
-        const data =
-            await res.json();
+    last = data;
 
-        lastData = data;
-
-        render(data);
-
-        saveSession(prompt, data);
-
-    } catch (e) {
-
-        showError();
-
-    }
-
+    render(data);
 }
 
 /* =========================
-   渲染AI卡片
+   渲染卡片
 ========================= */
 
-function render(data) {
+function render(data){
 
     const box =
         document.getElementById("results");
 
     box.innerHTML = "";
 
-    if (!data?.results?.length) {
+    if(!data.results?.length && !data.modpack){
 
-        box.innerHTML = emptyUI();
-
+        box.innerHTML = "没有结果";
         return;
-
     }
 
-    data.results.forEach((item, i) => {
+    /* ====== 整合包优先 ====== */
+    if(data.modpack){
 
-        const el =
+        const mp = data.modpack;
+
+        const div =
             document.createElement("div");
 
-        el.className = "ai-card";
+        div.className="card";
 
-        el.style.animationDelay =
-            (i * 0.05) + "s";
+        div.innerHTML = `
+            <div class="title">📦 ${mp.name}</div>
+            <div class="desc">${mp.description || ""}</div>
 
-        el.innerHTML = `
-            <div class="ai-title">${item.title}</div>
-            <div class="ai-desc">${item.description || ""}</div>
-            <div class="ai-reason">💡 ${item.reason || ""}</div>
+            <div class="reason">AI整合包推荐</div>
 
-            <div class="ai-actions">
-
-                <button onclick="downloadMod('${item.download_url}')">
-                    一键下载
+            <div class="actions">
+                <button class="download"
+                    onclick="downloadPack()">
+                    一键下载整合包
                 </button>
-
-                <button onclick="openDetail('${item.modrinth_id}')">
-                    详情
-                </button>
-
             </div>
         `;
 
-        box.appendChild(el);
+        box.appendChild(div);
+        return;
+    }
 
+    /* ====== 普通模组 ====== */
+    data.results.forEach(item=>{
+
+        const div =
+            document.createElement("div");
+
+        div.className="card";
+
+        div.innerHTML=`
+            <div class="title">${item.title}</div>
+            <div class="desc">${item.description||""}</div>
+            <div class="reason">💡 ${item.reason||""}</div>
+
+            <div class="actions">
+                <button class="download"
+                    onclick="download(item.download_url)">
+                    下载
+                </button>
+
+                <button class="detail"
+                    onclick="alert('V4暂不跳详情')">
+                    更多
+                </button>
+            </div>
+        `;
+
+        box.appendChild(div);
     });
-
 }
 
 /* =========================
-   下载（关键：不跳页）
+   下载
 ========================= */
 
-function downloadMod(url) {
+function download(url){
 
-    if (!url) return;
+    if(!url) return;
 
-    // 不跳页面，直接下载
-    const a =
-        document.createElement("a");
-
-    a.href = url;
-
-    a.target = "_blank";
-
-    a.rel = "noopener";
-
-    document.body.appendChild(a);
-
-    a.click();
-
-    a.remove();
-
+    window.location.href = url;
 }
 
 /* =========================
-   详情页（带状态保存）
+   整合包下载（占位）
 ========================= */
 
-function openDetail(id) {
+function downloadPack(){
 
-    sessionStorage.setItem(
-        "ai_state",
-        JSON.stringify({
-            prompt:
-                document.getElementById("searchInput").value,
-            data: lastData
-        })
-    );
-
-    location.href =
-        `/modtest/mod.html?id=${id}`;
-
+    alert("V4：整合包下载接口待接入CDN");
 }
 
 /* =========================
-   UI状态
+   loading
 ========================= */
 
-function showLoading() {
+function showLoading(){
 
-    document.getElementById("results").innerHTML = `
-        <div class="loading">
-            <div class="spinner"></div>
-            <p>AI正在分析模组需求...</p>
-        </div>
-    `;
-
-}
-
-function showError() {
-
-    document.getElementById("results").innerHTML = `
-        <div class="empty">
-            <div class="empty-title">AI请求失败</div>
-        </div>
-    `;
-
-}
-
-/* =========================
-   空结果
-========================= */
-
-function emptyUI() {
-
-    return `
-        <div class="empty">
-            <div class="empty-title">没有推荐结果</div>
-        </div>
-    `;
-
-}
-
-/* =========================
-   session恢复（防iOS丢失）
-========================= */
-
-function saveSession(prompt, data) {
-
-    sessionStorage.setItem("ai_cache", JSON.stringify({
-        prompt,
-        data,
-        time: Date.now()
-    }));
-
-}
-
-function restoreSession() {
-
-    const cache =
-        sessionStorage.getItem("ai_cache");
-
-    if (!cache) return;
-
-    try {
-
-        const data =
-            JSON.parse(cache);
-
-        if (data?.data) {
-
-            document.getElementById("searchInput").value =
-                data.prompt;
-
-            lastData = data.data;
-
-            render(data.data);
-
-        }
-
-    } catch (e) {}
-
+    document.getElementById("results").innerHTML=
+        "<div class='card'>AI思考中...</div>";
 }
