@@ -238,42 +238,6 @@ function initStats() {
 }
 
 /* =====================================
-   Hero轻微视差
-===================================== */
-
-function initParallax() {
-
-    const hero =
-        document.querySelector(".hero");
-
-    if (!hero) return;
-
-    window.addEventListener(
-
-        "mousemove",
-
-        e => {
-
-            const x =
-                (e.clientX / window.innerWidth - 0.5);
-
-            const y =
-                (e.clientY / window.innerHeight - 0.5);
-
-            hero.style.transform =
-
-                `translate(
-                    ${x * 8}px,
-                    ${y * 8}px
-                )`;
-
-        }
-
-    );
-
-}
-
-/* =====================================
    控制台彩蛋
 ===================================== */
 
