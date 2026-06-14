@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+
+<meta charset="UTF-8">
+
+<meta
+name="viewport"
+content="width=device-width, initial-scale=1.0">
+
+<title>MMC V2 - Minecraft Mod Center</title>
+
+<meta
+name="description"
+content="Minecraft 模组、整合包搜索与下载">
+
+<link
+rel="stylesheet"
+href="/modtest/style.css">
+
+</head>
+
+<body>
+
+<header class="topbar">
+
+    <div class="topbar-left">
+
+        <a
+        class="brand"
+        href="/modtest/">
+
+            MMC V2
+
+        </a>
+
+    </div>
+
+    <div class="topbar-right">
+
+        <button
+        class="nav-btn"
+        onclick="showFavorites()">
+
+            ⭐ 收藏夹
+
+        </button>
+
+        <button
+        class="nav-btn"
+        onclick="toggleHistory()">
+
+            🕒 历史
+
+        </button>
+
+        <button
+        class="nav-btn ai-btn">
+
+            🤖 AI推荐
+            <span class="coming-soon">
+                即将推出
+            </span>
+
+        </button>
+
+    </div>
+
+</header>
+
+<main class="page">
+
+    <!-- Minecraft Logo -->
+
+    <section class="hero">
+
+        <img
+        class="minecraft-logo"
+        src="/pic/minecraft-logo.png"
+        alt="Minecraft">
+
+        <p class="hero-subtitle">
+
+            Minecraft 模组、整合包、
+            依赖与下载中心
+
+        </p>
+
+    </section>
+
+    <!-- 搜索区域 -->
+
+    <section class="search-panel">
+
+        <div class="search-box">
+
+            <input
+            id="searchInput"
+            type="text"
+            autocomplete="off"
+            placeholder="搜索模组、整合包..."
+
+            onkeydown="
+            if(event.key==='Enter')
+            searchProjects()
+            ">
+
+            <button
+            onclick="searchProjects()">
+
+                搜索
+
+            </button>
+
+        </div>
+
+        <!-- 搜索历史 -->
+
+        <div
+        id="historyPanel"
+        class="history-panel"
+        style="display:none">
+
+        </div>
+
+        <!-- 筛选器 -->
+
+        <div class="filters">
+
+            <select id="projectType">
+
+                <option value="">
+                    全部类型
+                </option>
+
+                <option value="mod">
+                    模组
+                </option>
+
+                <option value="modpack">
+                    整合包
+                </option>
+
+            </select>
+
+            <select id="loader">
+
+                <option value="">
+                    全部加载器
+                </option>
+
+                <option value="fabric">
+                    Fabric
+                </option>
+
+                <option value="forge">
+                    Forge
+                </option>
+
+                <option value="neoforge">
+                    NeoForge
+                </option>
+
+                <option value="quilt">
+                    Quilt
+                </option>
+
+            </select>
+
+            <select id="mcVersion">
+
+                <option value="">
+                    全部版本
+                </option>
+
+                <option>1.21.8</option>
+                <option>1.21.7</option>
+                <option>1.21.6</option>
+                <option>1.21.5</option>
+                <option>1.21.4</option>
+                <option>1.21.3</option>
+                <option>1.21.2</option>
+                <option>1.21.1</option>
+
+                <option>1.20.6</option>
+                <option>1.20.5</option>
+                <option>1.20.4</option>
+                <option>1.20.3</option>
+                <option>1.20.2</option>
+                <option>1.20.1</option>
+
+                <option>1.19.4</option>
+                <option>1.19.3</option>
+                <option>1.19.2</option>
+
+                <option>1.18.2</option>
+
+                <option>1.16.5</option>
+
+            </select>
+
+            <select id="sortBy">
+
+                <option value="relevance">
+                    相关度
+                </option>
+
+                <option value="downloads">
+                    下载量
+                </option>
+
+                <option value="follows">
+                    关注量
+                </option>
+
+                <option value="updated">
+                    最近更新
+                </option>
+
+                <option value="newest">
+                    最新发布
+                </option>
+
+            </select>
+
+        </div>
+
+    </section>
+
+    <!-- 热门模组 -->
+
+    <section class="section">
+
+        <div class="section-title">
+
+            🔥 热门模组
+
+        </div>
+
+        <div
+        id="hotMods"
+        class="hot-mods">
+
+            加载中...
+
+        </div>
+
+    </section>
+
+    <!-- 收藏夹 -->
+
+    <section
+    id="favoriteSection"
+
+    class="section"
+
+    style="display:none">
+
+        <div class="section-title">
+
+            ⭐ 我的收藏
+
+        </div>
+
+        <div
+        id="favoriteList">
+
+        </div>
+
+    </section>
+
+    <!-- 搜索状态 -->
+
+    <section>
+
+        <div id="statsBar">
+
+            输入关键词开始搜索
+
+        </div>
+
+    </section>
+
+    <!-- 搜索结果 -->
+
+    <section>
+
+        <div id="results">
+
+        </div>
+
+    </section>
+
+    <!-- 无限滚动加载 -->
+
+    <section>
+
+        <div
+        id="loadMoreTrigger">
+
+        </div>
+
+    </section>
+
+</main>
+
+<!-- 返回顶部 -->
+
+<button
+id="backToTop"
+
+class="back-to-top"
+
+onclick="scrollToTop()">
+
+↑
+
+</button>
+
+<!-- 搜索结果模板 -->
+
+<template
+id="projectCardTemplate">
+
+<div class="project-card">
+
+    <img
+    class="project-icon"
+    src=""
+    alt="">
+
+    <div class="project-body">
+
+        <div class="project-top">
+
+            <h3
+            class="project-title">
+
+            </h3>
+
+            <div
+            class="project-loaders">
+
+            </div>
+
+        </div>
+
+        <div
+        class="project-desc">
+
+        </div>
+
+        <div
+        class="project-meta">
+
+            <span
+            class="downloads">
+
+            </span>
+
+            <span
+            class="updated">
+
+            </span>
+
+        </div>
+
+        <div
+        class="project-categories">
+
+        </div>
+
+    </div>
+
+</div>
+
+</template>
+
+<script
+src="/modtest/script.js">
+
+</script>
+
+</body>
+</html>
