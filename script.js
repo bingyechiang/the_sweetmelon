@@ -172,6 +172,6 @@ window.addEventListener(
 // =========================
 
 console.log(
-    "%cContainer Website Loaded",
+    "%cBucket Website Loaded",
     "font-size:16px;color:#2563eb;font-weight:bold;"
 );
