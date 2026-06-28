@@ -2,22 +2,15 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<meta
-    name="viewport"
-    content="width=device-width, initial-scale=1.0">
-
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>工具 | 桶</title>
-
 <link rel="stylesheet" href="/tool/style.css">
 </head>
-
 <body>
 
 <header class="navbar">
 
-    <div class="nav-logo">
-        桶
-    </div>
+    <div class="nav-logo">桶</div>
 
     <nav>
         <a href="/">主页</a>
@@ -28,61 +21,56 @@
 
 </header>
 
-
 <main>
 
-    <!-- 草方块横幅 -->
+    <!-- 横幅+介绍 -->
 
-    <section class="grass-header">
-
-        <div class="grass-strip" id="grassStrip"></div>
-
-        <div class="grass-title">
+<section class="tool-intro">
+    <div class="grass-banner">
+        <div class="grass-fill"></div>
+        <div class="banner-title">
             互动式工具
         </div>
+    </div>
 
-    </section>
+    <div class="intro-box">
+        <h1>Minecraft 工具箱</h1>
 
+        <p>
+            这里收录了「桶」围绕 Minecraft 制作的各种实用工具与资源站，
+            包括模组搜索、资源下载、世界种子、指令生成器、
+            合成配方查询以及各类实验性项目。
+        </p>
 
-    <!-- 工具介绍 -->
+        <p>
+            所有工具均以轻量、快速、移动端友好为目标设计，
+            尽可能减少跳转和广告，让玩家能够专注于游戏本身。
+        </p>
 
-    <section class="intro-section">
-
-        <div class="intro-card">
-
-            工具介绍………………
-
-        </div>
-
-    </section>
+        <p>
+            部分功能仍在开发中，未来还会加入更多围绕
+            生存、建筑、红石和模组玩法的辅助工具。
+        </p>
+    </div>
+</section>
 
 
     <!-- 资源 -->
 
-    <section class="tool-group">
+    <section class="block">
 
         <h2>资源</h2>
 
-        <div class="card-grid resource-grid">
+        <div class="resource-grid">
 
-            <a
-                href="/tool/mods/"
-                class="tool-card">
-
+            <a href="/tool/mods/" class="tool-card">
                 <img src="/pic/敬请期待.png">
-
-                <span>模组搜索器</span>
-
+                <div>模组搜索器</div>
             </a>
 
-            <a
-                href="/download/"
-                class="tool-card">
-
+            <a href="/download/" class="tool-card">
                 <img src="/pic/敬请期待.png">
-
-                <span>下载站</span>
-
+                <div>下载站</div>
             </a>
 
         </div>
@@ -92,50 +80,30 @@
 
     <!-- 工具 -->
 
-    <section class="tool-group">
+    <section class="block">
 
         <h2>工具</h2>
 
-        <div class="card-grid tool-grid">
+        <div class="tool-grid">
 
-            <a
-                href="/tool/seed/"
-                class="tool-card">
-
+            <a href="/tool/seed/" class="tool-card">
                 <img src="/pic/敬请期待.png">
-
-                <span>种子库</span>
-
+                <div>种子库</div>
             </a>
 
-            <a
-                href="/tool/command/"
-                class="tool-card">
-
+            <a href="/tool/command/" class="tool-card">
                 <img src="/pic/敬请期待.png">
-
-                <span>指令生成器</span>
-
+                <div>指令生成器</div>
             </a>
 
-            <a
-                href="/tool/calculator/"
-                class="tool-card">
-
+            <a href="/tool/calculator/" class="tool-card">
                 <img src="/pic/敬请期待.png">
-
-                <span>计算器</span>
-
+                <div>计算器</div>
             </a>
 
-            <a
-                href="/tool/recipe/"
-                class="tool-card">
-
+            <a href="/tool/recipe/" class="tool-card">
                 <img src="/pic/敬请期待.png">
-
-                <span>合成表</span>
-
+                <div>合成表</div>
             </a>
 
         </div>
@@ -145,87 +113,40 @@
 
     <!-- 跳转 -->
 
-    <section class="tool-group">
+    <section class="block">
 
         <h2>跳转</h2>
 
-        <div class="card-grid jump-grid">
+        <div class="jump-grid">
 
-            <a
-                href="https://www.mcmod.cn"
-                target="_blank"
-                class="tool-card">
-
+            <a href="https://www.mcmod.cn" target="_blank" class="tool-card">
                 <img src="/pic/敬请期待.png">
-
-                <span>MC百科</span>
-
+                <div>MC百科</div>
             </a>
 
-            <a
-                href="https://modrinth.com"
-                target="_blank"
-                class="tool-card">
-
+            <a href="https://modrinth.com" target="_blank" class="tool-card">
                 <img src="/pic/敬请期待.png">
-
-                <span>Modrinth</span>
-
+                <div>Modrinth</div>
             </a>
 
-            <a
-                href="https://www.curseforge.com"
-                target="_blank"
-                class="tool-card">
-
+            <a href="https://www.curseforge.com" target="_blank" class="tool-card">
                 <img src="/pic/敬请期待.png">
-
-                <span>CurseForge</span>
-
+                <div>CurseForge</div>
             </a>
 
-            <a
-                href="https://zh.minecraft.wiki"
-                target="_blank"
-                class="tool-card">
-
+            <a href="https://zh.minecraft.wiki" target="_blank" class="tool-card">
                 <img src="/pic/敬请期待.png">
-
-                <span>Minecraft Wiki</span>
-
+                <div>Minecraft Wiki</div>
             </a>
 
-            <a
-                href="https://klpbbs.com"
-                target="_blank"
-                class="tool-card">
-
+            <a href="https://klpbbs.com" target="_blank" class="tool-card">
                 <img src="/pic/敬请期待.png">
-
-                <span>苦力怕论坛</span>
-
+                <div>苦力怕论坛</div>
             </a>
 
-            <a
-                href="https://www.planetminecraft.com"
-                target="_blank"
-                class="tool-card">
-
+            <a href="https://www.planetminecraft.com" target="_blank" class="tool-card">
                 <img src="/pic/敬请期待.png">
-
-                <span>PlanetMinecraft</span>
-
-            </a>
-
-            <a
-                href="https://modrinth.com/mods"
-                target="_blank"
-                class="tool-card">
-
-                <img src="/pic/敬请期待.png">
-
-                <span>更多资源</span>
-
+                <div>PlanetMinecraft</div>
             </a>
 
         </div>
@@ -234,42 +155,24 @@
 
 </main>
 
-
 <footer>
 
     <h3>桶</h3>
 
     <p>Bucket</p>
 
-    <div class="copyright">
-
-        © TGC / Bucket
-
-    </div>
+    <p>© TGC / Bucket</p>
 
 </footer>
 
-
 <script>
 
-//
-// 草方块横幅自动拼接
-//
+const grass=document.getElementById("grassStrip");
+const count=Math.ceil(window.innerWidth/936)+2;
 
-const grass = document.getElementById("grassStrip");
-
-const width = window.innerWidth;
-
-const imgWidth = 936;
-
-const count = Math.ceil(width / imgWidth) + 2;
-
-for(let i = 0; i < count; i++){
-
-    const img = document.createElement("img");
-
-    img.src = "/pic/grass-banner.png";
-
+for(let i=0;i<count;i++){
+    const img=document.createElement("img");
+    img.src="/pic/grass-banner.png";
     grass.appendChild(img);
 }
 
