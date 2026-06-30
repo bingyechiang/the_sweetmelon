@@ -1,0 +1,89 @@
+/* ========= 工具页专用 ========= */
+.navbar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 72px;
+    padding: 0 20px;   /* 改成这个就是顶格 + 仅留一点舒适边距 */
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: rgba(255, 255, 255, 0.75);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+    z-index: 999;
+    box-sizing: border-box;
+}
+
+.logo {
+    font-size: 24px;
+    font-weight: 800;
+    color: #111827;
+}
+
+.navbar nav {
+    display: flex;
+    gap: 30px;
+}
+
+.navbar nav a {
+    text-decoration: none;
+    color: #444;
+    font-weight: 600;
+    font-size: 16px;
+    transition: .25s;
+}
+
+.navbar nav a:hover {
+    color: #2563eb;
+}
+
+/* 适配深色模式 */
+.wgl-theme-dark .navbar {
+    background: rgba(20, 22, 26, 0.85);
+    border-bottom-color: rgba(255, 255, 255, 0.05);
+}
+
+.wgl-theme-dark .navbar nav a {
+    color: #ccc;
+}
+
+.wgl-theme-dark .navbar nav a:hover {
+    color: #60a5fa;
+}
+
+.wgl-theme-dark .navbar {
+    background: rgba(20, 22, 26, 0.85);
+    border-bottom-color: rgba(255,255,255,0.05);
+}
+
+/* ========= Footer ========= */
+footer{
+    margin-top:80px;
+    padding:80px 20px;
+    text-align:center;
+    border-top:
+    1px solid var(--border);
+}
+
+.footer-title{
+    font-size:34px;
+    font-weight:800;
+    margin-bottom:8px;
+}
+
+.footer-sub{
+    color:var(--sub);
+    margin-bottom:16px;
+}
+
+.copyright{
+    color:#9ca3af;
+}
+.mp-icon-link {
+    white-space: nowrap;
+    font-size: 13px;
+    padding-left: 4px;
+    padding-right: 4px;
+}
