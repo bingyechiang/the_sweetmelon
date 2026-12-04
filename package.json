@@ -1,8 +1,9 @@
 {
-  "name": "north-realm-team-website",
-  "version": "1.0.0",
-  "description": "北境团队官方网站",
-  "dependencies": {
-    "nodemailer": "^6.9.7"
+  "name": "the-sweetmelon",
+  "version": "2.0.0",
+  "private": true,
+  "description": "桶的个人站：主页、视频、模组搜索、资源导航、整合包下载",
+  "scripts": {
+    "dev": "python3 -m http.server 8080"
   }
 }

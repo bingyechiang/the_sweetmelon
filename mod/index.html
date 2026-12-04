@@ -1,103 +1,222 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
-
 <head>
-
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-<title>TGC Mod Search V3</title>
+<title>模组搜索 · 桶</title>
+
+<meta name="description"
+      content="在 Modrinth 上搜索 Minecraft 模组与整合包，按类型、加载器、游戏版本筛选。">
+
+<meta property="og:title" content="模组搜索 · 桶">
+<meta property="og:description" content="按类型、加载器、版本筛选 Modrinth 上的模组与整合包。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://www.tgc.qzz.io/mod/">
+
+<link rel="icon" href="/pic/Bucket.png">
 
 <link rel="stylesheet" href="/mod/style.css">
 
 </head>
-
 <body>
 
-<!-- =========================
-     顶部导航
-========================= -->
+<div class="sitebar">
 
-<header class="navbar">
+    <div class="sitebar-in">
 
-    <div class="nav-container">
+        <a class="mark" href="/">桶</a>
 
-        <a class="nav-logo" href="/">
-            TGC
-        </a>
+        <nav>
 
-        <nav class="nav-links">
+            <a href="/">主页</a>
 
-            <a href="/mod">
-                模组
-            </a>
+            <a href="/video/">视频</a>
 
-            <a href="/download">
-                下载
-            </a>
+            <a href="/mod/" aria-current="page">模组</a>
 
-            <a href="/aimod">
-                AI自制整合
-            </a>
+            <a href="/tool/">工具</a>
+
+            <a href="/download/">下载</a>
 
         </nav>
 
     </div>
 
-</header>
-
-<!-- =========================
-     主体
-========================= -->
+</div>
 
 <main class="container">
 
-<!-- =========================
-     搜索区
-========================= -->
+    <section class="search-panel">
 
-<section class="search-section">
+        <div class="search-row">
 
-    <div class="search-box">
+            <input
+                id="searchInput"
+                type="text"
+                placeholder="搜索模组、整合包..."
+                autocomplete="off"
+                onkeydown="if(event.key==='Enter') searchProjects()"
+            >
 
-        <input
-            id="searchInput"
-            type="text"
-            placeholder="搜索模组或整合包"
-            autocomplete="off"
-            onkeydown="if(event.key==='Enter') search()"
+            <button onclick="searchProjects()">
+                搜索
+            </button>
+
+        </div>
+
+        <div class="filters">
+
+            <select id="projectType">
+                <option value="">全部类型</option>
+                <option value="mod">模组</option>
+                <option value="modpack">整合包</option>
+            </select>
+
+            <select id="loader">
+                <option value="">全部加载器</option>
+                <option value="fabric">Fabric</option>
+                <option value="forge">Forge</option>
+                <option value="neoforge">NeoForge</option>
+                <option value="quilt">Quilt</option>
+            </select>
+
+            <select id="mcVersion">
+                <option value="">全部版本</option>
+
+                <option>1.21.8</option>
+                <option>1.21.7</option>
+                <option>1.21.6</option>
+                <option>1.21.5</option>
+                <option>1.21.4</option>
+                <option>1.21.3</option>
+                <option>1.21.2</option>
+                <option>1.21.1</option>
+
+                <option>1.20.6</option>
+                <option>1.20.5</option>
+                <option>1.20.4</option>
+                <option>1.20.3</option>
+                <option>1.20.2</option>
+                <option>1.20.1</option>
+
+                <option>1.19.4</option>
+                <option>1.19.3</option>
+                <option>1.19.2</option>
+
+                <option>1.18.2</option>
+                <option>1.18.1</option>
+
+                <option>1.16.5</option>
+            </select>
+
+            <select id="sortBy">
+
+                <option value="relevance">
+                    相关度
+                </option>
+
+                <option value="downloads">
+                    下载量
+                </option>
+
+                <option value="follows">
+                    关注量
+                </option>
+
+                <option value="updated">
+                    最近更新
+                </option>
+
+                <option value="newest">
+                    最新发布
+                </option>
+
+            </select>
+
+        </div>
+
+    </section>
+
+    <section>
+
+        <div id="statsBar">
+
+            <span id="resultCount">
+                输入关键词开始搜索
+            </span>
+
+        </div>
+
+        <div class="suggest" id="suggest">
+
+            <span>试试</span>
+
+            <button onclick="runSearch('机械动力')">机械动力</button>
+
+            <button onclick="runSearch('JEI')">JEI</button>
+
+            <button onclick="runSearch('暮色森林')">暮色森林</button>
+
+            <button onclick="runSearch('光影')">光影</button>
+
+            <button onclick="runSearch('整合包')">整合包</button>
+
+        </div>
+
+        <div id="results">
+
+        </div>
+
+    </section>
+
+</main>
+
+<template id="projectCardTemplate">
+
+    <div class="project-card">
+
+        <img
+            class="project-icon"
+            src=""
+            alt=""
         >
 
-        <button onclick="search()">
-            搜索
-        </button>
+        <div class="project-body">
+
+            <div class="project-top">
+
+                <h3 class="project-title">
+                </h3>
+
+                <div class="project-loaders">
+                </div>
+
+            </div>
+
+            <div class="project-desc">
+            </div>
+
+            <div class="project-meta">
+
+                <span class="downloads">
+                </span>
+
+                <span class="updated">
+                </span>
+
+            </div>
+
+            <div class="project-categories">
+            </div>
+
+        </div>
 
     </div>
 
-    <!-- MR风格版本筛选（JS填充） -->
-    <div id="versionPills"></div>
-
-</section>
-
-<!-- =========================
-     AI推荐区（仅整合包触发）
-========================= -->
-
-<div id="aiPanel"></div>
-
-<!-- =========================
-     搜索结果
-========================= -->
-
-<section id="results"></section>
-
-<!-- 无限滚动触发 -->
-<div id="loadMoreTrigger"></div>
-
-</main>
+</template>
 
 <script src="/mod/script.js"></script>
 
 </body>
-
 </html>

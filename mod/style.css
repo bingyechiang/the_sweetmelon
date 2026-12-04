@@ -709,3 +709,123 @@ header{
         text-align:center;
     }
 }
+
+/* ===========================
+   站内导航
+=========================== */
+
+.sitebar{
+    position:sticky;
+    top:0;
+    z-index:200;
+
+    background:var(--card);
+    border-bottom:1px solid var(--border);
+}
+
+.sitebar-in{
+    max-width:1200px;
+    margin:auto;
+
+    display:flex;
+    align-items:center;
+    gap:24px;
+
+    height:56px;
+    padding:0 18px;
+}
+
+.sitebar .mark{
+    margin-right:auto;
+
+    font-family:"Songti SC","Source Han Serif SC","Noto Serif CJK SC",STSong,SimSun,serif;
+    font-size:20px;
+    font-weight:600;
+    letter-spacing:.04em;
+
+    color:var(--text);
+    text-decoration:none;
+}
+
+.sitebar nav{
+    display:flex;
+    gap:20px;
+}
+
+.sitebar nav a{
+    font-size:14px;
+    color:var(--sub);
+    text-decoration:none;
+}
+
+.sitebar nav a:hover{
+    color:var(--text);
+}
+
+.sitebar nav a[aria-current="page"]{
+    color:var(--accent);
+}
+
+@media (max-width:560px){
+
+    .sitebar-in{
+        gap:14px;
+        padding:0 14px;
+    }
+
+    .sitebar nav{
+        gap:13px;
+    }
+
+    .sitebar nav a{
+        font-size:13px;
+    }
+}
+
+.version-more{
+    margin-top:14px;
+    font-size:13px;
+    color:var(--sub);
+}
+
+/* ===========================
+   推荐搜索词
+=========================== */
+
+.suggest{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    flex-wrap:wrap;
+
+    margin:18px 0 8px;
+}
+
+.suggest span{
+    font-size:13px;
+    color:var(--sub);
+    margin-right:2px;
+}
+
+.suggest button{
+    padding:6px 12px;
+
+    font-family:inherit;
+    font-size:13px;
+    color:var(--text);
+
+    background:var(--card);
+    border:1px solid var(--border);
+    border-radius:999px;
+
+    cursor:pointer;
+}
+
+.suggest button:hover{
+    border-color:var(--accent);
+    color:var(--accent);
+}
+
+[hidden]{
+    display:none !important;
+}
