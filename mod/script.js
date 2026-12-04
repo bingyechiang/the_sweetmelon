@@ -1,6 +1,33 @@
 const API_BASE =
     "https://api.modrinth.com/v2";
 
+/* CurseForge 走同源代理，Key 只存在服务端 */
+const CF_API =
+    "/api/curseforge";
+
+/* 版本偏好，存在浏览器本地 */
+const PREF_KEY =
+    "bucket.mc.pref";
+
+const VERSION_CACHE =
+    "bucket.mc.versions";
+
+const LOADER_LABEL = {
+    forge: "Forge",
+    fabric: "Fabric",
+    neoforge: "NeoForge",
+    quilt: "Quilt"
+};
+
+function loaderName(value) {
+
+    return LOADER_LABEL[value] || value || "";
+}
+
+const state = {
+    source: "modrinth"
+};
+
 const resultsEl =
     document.getElementById("results");
 
@@ -49,6 +76,19 @@ async function searchProjects() {
     }
 
     renderLoading();
+
+    if (state.source === "curseforge") {
+
+        searchCurseForge({
+            query,
+            projectType,
+            loader,
+            version,
+            sortBy
+        });
+
+        return;
+    }
 
     try {
 
@@ -99,6 +139,11 @@ async function searchProjects() {
 
         renderResults(data);
 
+        maybeShowDefaultHint(
+            version,
+            loader
+        );
+
     } catch (err) {
 
         console.error(err);
@@ -107,6 +152,512 @@ async function searchProjects() {
             "搜索失败"
         );
     }
+}
+
+/* ===========================
+   游戏版本列表
+=========================== */
+
+/* 拉不到官方列表时的兜底，只保留近两年常用的 */
+const FALLBACK_VERSIONS = [
+    "1.21.8", "1.21.7", "1.21.6", "1.21.5",
+    "1.21.4", "1.21.1",
+    "1.20.6", "1.20.4", "1.20.1",
+    "1.19.4", "1.19.2",
+    "1.18.2", "1.16.5"
+];
+
+async function loadGameVersions() {
+
+    const select =
+        document.getElementById("mcVersion");
+
+    if (!select) return;
+
+    let list = null;
+
+    try {
+
+        const cached =
+            sessionStorage.getItem(VERSION_CACHE);
+
+        if (cached) {
+
+            const parsed = JSON.parse(cached);
+
+            const fresh =
+                parsed &&
+                Date.now() - parsed.at < 86400000;
+
+            list = fresh ? parsed.list : null;
+        }
+
+    } catch (e) {
+        list = null;
+    }
+
+    if (!list) {
+
+        try {
+
+            const response =
+                await fetch(`${API_BASE}/tag/game_version`);
+
+            if (!response.ok) {
+                throw new Error("HTTP " + response.status);
+            }
+
+            list = await response.json();
+
+            sessionStorage.setItem(
+                VERSION_CACHE,
+                JSON.stringify({
+                    at: Date.now(),
+                    list
+                })
+            );
+
+        } catch (err) {
+
+            console.warn("版本列表获取失败，用兜底列表", err);
+            list = null;
+        }
+    }
+
+    /* 只要正式版：快照版本几乎没有模组会标支持 */
+    let versions =
+        (list || [])
+            .filter(v => v.version_type === "release")
+            .sort((a, b) =>
+                new Date(b.date) - new Date(a.date)
+            )
+            .map(v => v.version);
+
+    if (!versions.length) {
+        versions = FALLBACK_VERSIONS;
+    }
+
+    const groups = new Map();
+
+    versions.forEach(version => {
+
+        const key =
+            version.split(".").slice(0, 2).join(".");
+
+        if (!groups.has(key)) {
+            groups.set(key, []);
+        }
+
+        groups.get(key).push(version);
+    });
+
+    select.innerHTML =
+        `<option value="">全部版本</option>` +
+        Array.from(groups)
+            .map(([label, items]) => {
+
+                const options =
+                    items
+                        .map(v => `<option>${v}</option>`)
+                        .join("");
+
+                return `<optgroup label="${label}">${options}</optgroup>`;
+            })
+            .join("");
+
+    applyDefaultFilters();
+}
+
+/* ===========================
+   默认版本
+=========================== */
+
+function readPref() {
+
+    try {
+
+        const raw = localStorage.getItem(PREF_KEY);
+
+        return raw ? JSON.parse(raw) : null;
+
+    } catch (err) {
+        return null;
+    }
+}
+
+function writePref(pref) {
+
+    try {
+
+        localStorage.setItem(
+            PREF_KEY,
+            JSON.stringify(pref)
+        );
+
+    } catch (err) {
+        /* 隐私模式下写不进去，忽略 */
+    }
+}
+
+function describePref(pref) {
+
+    if (!pref || !pref.version) return "";
+
+    return pref.loader
+        ? `${pref.version} · ${loaderName(pref.loader)}`
+        : pref.version;
+}
+
+/* 打开页面时套用记住的版本 */
+function applyDefaultFilters() {
+
+    const pref = readPref();
+
+    const versionEl =
+        document.getElementById("mcVersion");
+
+    const loaderEl =
+        document.getElementById("loader");
+
+    if (pref && versionEl && pref.version) {
+
+        const exists =
+            Array.from(versionEl.options)
+                .some(o => o.value === pref.version);
+
+        if (exists) versionEl.value = pref.version;
+    }
+
+    if (pref && loaderEl && pref.loader) {
+        loaderEl.value = pref.loader;
+    }
+
+    renderPrefChip();
+}
+
+function renderPrefChip() {
+
+    const chip =
+        document.getElementById("prefChip");
+
+    if (!chip) return;
+
+    const pref = readPref();
+
+    if (!pref || !pref.version) {
+
+        chip.hidden = true;
+        return;
+    }
+
+    chip.hidden = false;
+    chip.textContent =
+        `默认 ${describePref(pref)} ✕`;
+    chip.title = "点击清除默认版本";
+}
+
+/* 搜索后提示是否记住这次的选择 */
+function maybeShowDefaultHint(version, loader) {
+
+    const box =
+        document.getElementById("defaultHint");
+
+    if (!box) return;
+
+    if (!version) {
+
+        box.hidden = true;
+        return;
+    }
+
+    const pref = readPref();
+
+    const same =
+        pref &&
+        pref.version === version &&
+        (pref.loader || "") === (loader || "");
+
+    if (same) {
+
+        box.hidden = true;
+        return;
+    }
+
+    const text =
+        document.getElementById("defaultHintText");
+
+    if (text) {
+
+        const label =
+            loader ? " · " + loaderName(loader) : "";
+
+        text.textContent = pref
+            ? `当前是 ${version}${label}，要把默认改成这个吗？`
+            : `以后都用 ${version}${label} 搜索？`;
+    }
+
+    box.dataset.version = version;
+    box.dataset.loader = loader || "";
+    box.hidden = false;
+}
+
+function bindDefaultHint() {
+
+    const box =
+        document.getElementById("defaultHint");
+
+    if (!box) return;
+
+    const save =
+        document.getElementById("defaultHintSave");
+
+    const close =
+        document.getElementById("defaultHintClose");
+
+    const chip =
+        document.getElementById("prefChip");
+
+    if (save) {
+
+        save.addEventListener("click", () => {
+
+            writePref({
+                version: box.dataset.version || "",
+                loader: box.dataset.loader || ""
+            });
+
+            box.hidden = true;
+            renderPrefChip();
+        });
+    }
+
+    if (close) {
+
+        close.addEventListener("click", () => {
+            box.hidden = true;
+        });
+    }
+
+    if (chip) {
+
+        chip.addEventListener("click", () => {
+
+            try {
+                localStorage.removeItem(PREF_KEY);
+            } catch (err) {}
+
+            const versionEl =
+                document.getElementById("mcVersion");
+
+            const loaderEl =
+                document.getElementById("loader");
+
+            if (versionEl) versionEl.value = "";
+            if (loaderEl) loaderEl.value = "";
+
+            renderPrefChip();
+        });
+    }
+}
+
+/* ===========================
+   CurseForge 搜索
+=========================== */
+
+async function searchCurseForge(params) {
+
+    const query =
+        new URLSearchParams({
+            q: params.query,
+            type: params.projectType || "",
+            loader: params.loader || "",
+            version: params.version || "",
+            sort: params.sortBy || "relevance",
+            limit: "30"
+        });
+
+    try {
+
+        const response =
+            await fetch(`${CF_API}?${query.toString()}`);
+
+        const data =
+            await response.json().catch(() => ({}));
+
+        if (!response.ok) {
+
+            if (data.error === "missing_key") {
+
+                renderEmpty(
+                    "CurseForge 还没配好 API Key"
+                );
+
+                return;
+            }
+
+            throw new Error(
+                data.message || "HTTP " + response.status
+            );
+        }
+
+        renderCfResults(data);
+
+        maybeShowDefaultHint(
+            params.version,
+            params.loader
+        );
+
+    } catch (err) {
+
+        console.error(err);
+
+        renderEmpty(
+            "CurseForge 搜索失败，稍后再试"
+        );
+    }
+}
+
+function renderCfResults(data) {
+
+    if (!resultsEl) return;
+
+    resultsEl.innerHTML = "";
+
+    const items =
+        data.items || [];
+
+    if (!items.length) {
+
+        renderEmpty(
+            "没有找到结果，换个关键词或去掉版本筛选"
+        );
+
+        return;
+    }
+
+    if (countEl) {
+
+        countEl.textContent =
+            `找到 ${items.length} 个结果 · CurseForge`;
+    }
+
+    items.forEach(item => {
+
+        resultsEl.appendChild(
+            createCfCard(item)
+        );
+    });
+}
+
+function createCfCard(item) {
+
+    const card =
+        document.createElement("a");
+
+    card.className = "project-card cf-card";
+    card.href = item.url;
+    card.target = "_blank";
+    card.rel = "noopener noreferrer";
+
+    const icon =
+        document.createElement("img");
+
+    icon.className = "project-icon";
+    icon.src = item.icon || "";
+    icon.alt = "";
+    icon.loading = "lazy";
+
+    icon.addEventListener("error", () => {
+        icon.style.visibility = "hidden";
+    });
+
+    const body =
+        document.createElement("div");
+
+    body.className = "project-body";
+
+    const top =
+        document.createElement("div");
+
+    top.className = "project-top";
+
+    const title =
+        document.createElement("h3");
+
+    title.className = "project-title";
+    title.textContent = item.name;
+
+    const loaders =
+        document.createElement("div");
+
+    loaders.className = "project-loaders";
+
+    top.append(title, loaders);
+
+    const desc =
+        document.createElement("div");
+
+    desc.className = "project-desc";
+    desc.textContent = item.summary;
+
+    const meta =
+        document.createElement("div");
+
+    meta.className = "project-meta";
+
+    const downloads =
+        document.createElement("span");
+
+    downloads.className = "downloads";
+    downloads.textContent =
+        "⬇ " + formatNumber(item.downloads || 0);
+
+    const updated =
+        document.createElement("span");
+
+    updated.className = "updated";
+    updated.textContent =
+        "🕒 " + formatDate(item.updated);
+
+    const from =
+        document.createElement("span");
+
+    from.className = "cf-from";
+    from.textContent = "CurseForge ↗";
+
+    meta.append(downloads, updated, from);
+
+    const cats =
+        document.createElement("div");
+
+    cats.className = "project-categories";
+
+    (item.categories || []).forEach(name => {
+
+        const tag =
+            document.createElement("span");
+
+        tag.className = "tag";
+        tag.textContent = name;
+
+        cats.appendChild(tag);
+    });
+
+    (item.loaders || []).forEach(name => {
+
+        const tag =
+            document.createElement("span");
+
+        tag.className = "tag tag-loader";
+        tag.textContent = name;
+
+        loaders.appendChild(tag);
+    });
+
+    body.append(top, desc, meta, cats);
+    card.append(icon, body);
+
+    return card;
 }
 
 /* ===========================
@@ -805,6 +1356,8 @@ async function loadProjectVersions(
    渲染版本
 =========================== */
 
+let detailVersions = [];
+
 function renderVersions(
     container,
     versions
@@ -827,44 +1380,212 @@ function renderVersions(
         return;
     }
 
-    const LIMIT = 20;
+    detailVersions = versions;
+
+    container.innerHTML =
+        `
+        <div class="version-filter">
+
+            <label>
+                <span>版本</span>
+
+                <select id="vfVersion">
+                    <option value="">全部</option>
+                    ${versionOptions(versions)}
+                </select>
+            </label>
+
+            <label>
+                <span>加载器</span>
+
+                <select id="vfLoader">
+                    <option value="">全部</option>
+                    ${loaderOptions(versions)}
+                </select>
+            </label>
+
+            <span class="version-count" id="vfCount"></span>
+
+        </div>
+
+        <div id="versionItems"></div>
+        `;
+
+    const versionSel =
+        container.querySelector("#vfVersion");
+
+    const loaderSel =
+        container.querySelector("#vfLoader");
+
+    /* 默认就选中用户记住的版本，省得每次重选 */
+    const pref = readPref();
+
+    if (pref && versionSel) {
+
+        const has =
+            Array.from(versionSel.options)
+                .some(o => o.value === pref.version);
+
+        if (has) versionSel.value = pref.version;
+    }
+
+    if (pref && loaderSel && pref.loader) {
+
+        const has =
+            Array.from(loaderSel.options)
+                .some(o => o.value === pref.loader);
+
+        if (has) loaderSel.value = pref.loader;
+    }
+
+    const paint = () => {
+
+        paintVersionItems(
+            versionSel ? versionSel.value : "",
+            loaderSel ? loaderSel.value : ""
+        );
+    };
+
+    if (versionSel) {
+        versionSel.addEventListener("change", paint);
+    }
+
+    if (loaderSel) {
+        loaderSel.addEventListener("change", paint);
+    }
+
+    paint();
+}
+
+function versionOptions(versions) {
+
+    const seen = new Set();
+
+    versions.forEach(version => {
+
+        (version.game_versions || []).forEach(v => {
+
+            /* 25w31a 这类快照版本对玩家没用，跳过 */
+            if (/^\d{2}w\d{2}[a-z]$/i.test(v)) return;
+
+            seen.add(v);
+        });
+    });
+
+    return Array.from(seen)
+        .map(v => `<option>${escapeHtml(v)}</option>`)
+        .join("");
+}
+
+function loaderOptions(versions) {
+
+    const seen = new Set();
+
+    versions.forEach(version => {
+
+        (version.loaders || []).forEach(l => {
+            seen.add(l);
+        });
+    });
+
+    return Array.from(seen)
+        .map(l => `<option>${escapeHtml(l)}</option>`)
+        .join("");
+}
+
+function paintVersionItems(
+    gameVersion,
+    loader
+) {
+
+    const box =
+        document.getElementById("versionItems");
+
+    if (!box) return;
+
+    let list = detailVersions;
+
+    if (gameVersion) {
+
+        list = list.filter(v =>
+            (v.game_versions || []).includes(gameVersion)
+        );
+    }
+
+    if (loader) {
+
+        list = list.filter(v =>
+            (v.loaders || []).includes(loader)
+        );
+    }
+
+    const count =
+        document.getElementById("vfCount");
+
+    if (count) {
+
+        count.textContent = list.length
+            ? `${list.length} 个文件`
+            : "";
+    }
+
+    if (!list.length) {
+
+        box.innerHTML =
+            `
+            <div class="empty">
+                这个版本下没有文件，换个版本或加载器看看
+            </div>
+            `;
+
+        return;
+    }
+
+    const LIMIT = 30;
 
     const shown =
-        versions.slice(0, LIMIT);
+        list.slice(0, LIMIT);
 
     const html =
         shown.map(version => {
 
             const loaders =
-                (
-                    version.loaders || []
-                )
-                .map(loader => {
+                (version.loaders || [])
+                    .map(name => {
 
-                    return `
-                    <span class="tag">
-                        ${loader}
-                    </span>
-                    `;
+                        return `
+                        <span class="tag tag-loader">
+                            ${escapeHtml(loaderName(name))}
+                        </span>
+                        `;
 
-                })
-                .join("");
+                    })
+                    .join("");
+
+            const allVersions =
+                version.game_versions || [];
+
+            const shownVersions =
+                allVersions.slice(0, 3);
+
+            const rest =
+                allVersions.length - shownVersions.length;
 
             const gameVersions =
-                (
-                    version.game_versions
-                    || []
-                )
-                .map(v => {
+                shownVersions
+                    .map(v => {
 
-                    return `
-                    <span class="tag">
-                        ${v}
-                    </span>
-                    `;
+                        return `
+                        <span class="tag">
+                            ${escapeHtml(v)}
+                        </span>
+                        `;
 
-                })
-                .join("");
+                    })
+                    .join("") +
+                (rest > 0
+                    ? `<span class="tag tag-more">+${rest}</span>`
+                    : "");
 
             const file =
                 version.files?.[0];
@@ -880,7 +1601,7 @@ function renderVersions(
 
                     <div class="version-name">
 
-                        ${version.name}
+                        ${escapeHtml(version.name || "")}
 
                     </div>
 
@@ -898,8 +1619,9 @@ function renderVersions(
 
                 <a
                     class="download-btn"
-                    href="${downloadUrl}"
+                    href="${escapeHtml(downloadUrl)}"
                     target="_blank"
+                    rel="noopener noreferrer"
                 >
                     下载
                 </a>
@@ -912,13 +1634,13 @@ function renderVersions(
         .join("");
 
     const more =
-        versions.length > LIMIT
+        list.length > LIMIT
             ? `<p class="version-more">
-                 共 ${versions.length} 个版本，这里只列最近 ${LIMIT} 个。
+                  共 ${list.length} 个文件，这里只列最近 ${LIMIT} 个。
                </p>`
             : "";
 
-    container.innerHTML =
+    box.innerHTML =
         `
         <div class="version-list">
             ${html}
@@ -1141,6 +1863,48 @@ function escapeHtml(
 }
 
 /* ===========================
+   搜索来源切换
+=========================== */
+
+function bindSources() {
+
+    const buttons =
+        document.querySelectorAll(".source");
+
+    buttons.forEach(button => {
+
+        button.addEventListener("click", () => {
+
+            const next =
+                button.dataset.source;
+
+            if (!next || next === state.source) return;
+
+            state.source = next;
+
+            buttons.forEach(b => {
+
+                const on = b === button;
+
+                b.classList.toggle("is-on", on);
+                b.setAttribute(
+                    "aria-selected",
+                    on ? "true" : "false"
+                );
+            });
+
+            const input =
+                document.getElementById("searchInput");
+
+            if (input && input.value.trim()) {
+
+                searchProjects();
+            }
+        });
+    });
+}
+
+/* ===========================
    页面初始化
 =========================== */
 
@@ -1158,6 +1922,10 @@ document.addEventListener(
             loadModDetail();
             return;
         }
+
+        bindSources();
+        bindDefaultHint();
+        loadGameVersions();
 
         const q =
             new URLSearchParams(

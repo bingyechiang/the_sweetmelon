@@ -49,6 +49,34 @@
 
     <section class="search-panel">
 
+        <div class="sources" role="tablist" aria-label="搜索来源">
+
+            <button
+                class="source is-on"
+                type="button"
+                role="tab"
+                aria-selected="true"
+                data-source="modrinth"
+            >
+                Modrinth
+            </button>
+
+            <button
+                class="source"
+                type="button"
+                role="tab"
+                aria-selected="false"
+                data-source="curseforge"
+            >
+                CurseForge
+            </button>
+
+            <span class="source-note">
+                两边的库不一样，搜不到就换个来源
+            </span>
+
+        </div>
+
         <div class="search-row">
 
             <input
@@ -61,6 +89,29 @@
 
             <button onclick="searchProjects()">
                 搜索
+            </button>
+
+        </div>
+
+        <div class="default-hint" id="defaultHint" hidden>
+
+            <span id="defaultHintText"></span>
+
+            <button
+                class="hint-btn"
+                type="button"
+                id="defaultHintSave"
+            >
+                设为默认
+            </button>
+
+            <button
+                class="hint-close"
+                type="button"
+                id="defaultHintClose"
+                aria-label="关闭提示"
+            >
+                ✕
             </button>
 
         </div>
@@ -83,31 +134,6 @@
 
             <select id="mcVersion">
                 <option value="">全部版本</option>
-
-                <option>1.21.8</option>
-                <option>1.21.7</option>
-                <option>1.21.6</option>
-                <option>1.21.5</option>
-                <option>1.21.4</option>
-                <option>1.21.3</option>
-                <option>1.21.2</option>
-                <option>1.21.1</option>
-
-                <option>1.20.6</option>
-                <option>1.20.5</option>
-                <option>1.20.4</option>
-                <option>1.20.3</option>
-                <option>1.20.2</option>
-                <option>1.20.1</option>
-
-                <option>1.19.4</option>
-                <option>1.19.3</option>
-                <option>1.19.2</option>
-
-                <option>1.18.2</option>
-                <option>1.18.1</option>
-
-                <option>1.16.5</option>
             </select>
 
             <select id="sortBy">
@@ -145,6 +171,14 @@
             <span id="resultCount">
                 输入关键词开始搜索
             </span>
+
+            <button
+                class="pref-chip"
+                id="prefChip"
+                type="button"
+                hidden
+            >
+            </button>
 
         </div>
 
