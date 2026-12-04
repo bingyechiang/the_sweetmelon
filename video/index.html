@@ -3,39 +3,87 @@
 
 <head>
 
-    <meta charset="UTF-8">
+<meta charset="UTF-8">
 
-    <meta name="viewport"
-          content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>视频 · 桶</title>
+<title>视频 · 桶</title>
 
-    <meta name="description"
-          content="桶（Bucket）的 Minecraft 视频作品：机械动力生存、村庄工业计划、整合包测试与模组推荐。">
+<meta name="description"
+      content="桶（Bucket）的 Minecraft 视频：机械动力生存、村庄工业计划、整合包测试与模组推荐。">
 
-    <link rel="icon"
-          href="/pic/Bucket.png">
+<meta property="og:title" content="视频 · 桶">
+<meta property="og:description" content="Minecraft 系列视频，做好一个放一个。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://www.tgc.qzz.io/video/">
 
-    <link rel="stylesheet"
-          href="/style.css">
+<link rel="icon" href="/pic/Bucket.png">
+
+<link rel="stylesheet" href="/site.css">
+
+<style>
+
+    .v-head{
+        padding:64px 0 48px;
+        text-align:center;
+        border-bottom:2px solid var(--ink);
+    }
+
+    .v-head h1{
+        font-size:clamp(2.6rem,6vw,3.6rem);
+        font-weight:500;
+        line-height:1.2;
+        letter-spacing:.03em;
+    }
+
+    .v-head p{
+        margin:16px auto 0;
+        max-width:26em;
+
+        font-size:1rem;
+        line-height:1.8;
+        color:var(--body-text);
+    }
+
+    .entry .note[data-state="wait"]{
+        color:var(--line-strong);
+    }
+
+    .v-foot{
+        margin-top:48px;
+        padding-top:26px;
+        border-top:1px solid var(--line-subtle);
+
+        font-size:.9375rem;
+        color:var(--body-text);
+    }
+
+    .v-foot a{
+        color:var(--accent);
+        border-bottom:1px solid var(--accent-soft);
+    }
+
+    .v-foot a:hover{
+        border-bottom-color:var(--accent);
+    }
+
+</style>
 
 </head>
 
 <body>
 
-    <header class="navbar">
+<header class="masthead">
 
-        <div class="logo">
+    <div class="masthead-in">
 
-            桶
-
-        </div>
+        <a class="brand" href="/">桶</a>
 
         <nav>
 
             <a href="/">主页</a>
 
-            <a href="/video/">视频</a>
+            <a href="/video/" aria-current="page">视频</a>
 
             <a href="/mod/">模组</a>
 
@@ -45,145 +93,113 @@
 
         </nav>
 
-    </header>
+    </div>
 
-    <section class="hero reveal show">
+</header>
 
-        <h1>
+<main>
 
-            视频
+    <div class="wrap">
 
-        </h1>
+        <section class="v-head">
 
-        <div class="nickname">
+            <h1>视频</h1>
 
-            Videos
+            <p>主要拍生存和整合包，偶尔做模组推荐。下面这些都在做，做完先放这里。</p>
 
-        </div>
+        </section>
 
-        <p>
+        <section class="sec">
 
-            这里会陆续放上我的 Minecraft 系列视频
+            <div class="index">
 
-        </p>
+                <div class="entry">
 
-    </section>
+                    <span class="no">01</span>
 
-    <section class="section reveal">
+                    <span class="title">机械动力生存 #01</span>
 
-        <h2>
+                    <span class="note" data-state="wait">筹备中</span>
 
-            即将上线
+                </div>
 
-        </h2>
+                <div class="entry">
 
-        <div class="video-grid">
+                    <span class="no">02</span>
 
-            <div class="video-card">
+                    <span class="title">村庄工业计划</span>
 
-                <img src="/pic/敬请期待.png"
-                     alt="机械动力生存">
+                    <span class="note" data-state="wait">筹备中</span>
 
-                <h3>
+                </div>
 
-                    机械动力生存 #01
+                <div class="entry">
 
-                </h3>
+                    <span class="no">03</span>
 
-            </div>
+                    <span class="title">超低配整合包测试</span>
 
-            <div class="video-card">
+                    <span class="note" data-state="wait">筹备中</span>
 
-                <img src="/pic/敬请期待.png"
-                     alt="村庄工业计划">
+                </div>
 
-                <h3>
+                <div class="entry">
 
-                    村庄工业计划
+                    <span class="no">04</span>
 
-                </h3>
+                    <span class="title">模组推荐 Vol.1</span>
 
-            </div>
+                    <span class="note" data-state="wait">筹备中</span>
 
-            <div class="video-card">
+                </div>
 
-                <img src="/pic/敬请期待.png"
-                     alt="超低配整合包测试">
+                <div class="entry">
 
-                <h3>
+                    <span class="no">05</span>
 
-                    超低配整合包测试
+                    <span class="title">服务器搭建记录</span>
 
-                </h3>
+                    <span class="note" data-state="wait">筹备中</span>
 
-            </div>
+                </div>
 
-            <div class="video-card">
+                <div class="entry">
 
-                <img src="/pic/敬请期待.png"
-                     alt="模组推荐">
+                    <span class="no">06</span>
 
-                <h3>
+                    <span class="title">敬请期待</span>
 
-                    模组推荐 Vol.1
+                    <span class="note" data-state="wait">待定</span>
 
-                </h3>
+                </div>
 
             </div>
 
-            <div class="video-card">
+            <p class="v-foot">
+                想看什么内容，去 <a href="https://b23.tv/x2GSA9Y" target="_blank" rel="noopener">B站私信</a> 说一声。
+            </p>
 
-                <img src="/pic/敬请期待.png"
-                     alt="服务器搭建记录">
+        </section>
 
-                <h3>
+    </div>
 
-                    服务器搭建记录
+</main>
 
-                </h3>
+<footer class="foot">
 
-            </div>
+    <div class="foot-in">
 
-            <div class="video-card">
+        <span class="who">桶</span>
 
-                <img src="/pic/敬请期待.png"
-                     alt="敬请期待">
+        <span>© TGC / Bucket</span>
 
-                <h3>
+        <a href="https://b23.tv/x2GSA9Y" target="_blank" rel="noopener">B站</a>
 
-                    敬请期待
+        <a href="https://xhslink.com/m/3Fp5LT73Gfx" target="_blank" rel="noopener">小红书</a>
 
-                </h3>
+    </div>
 
-            </div>
-
-        </div>
-
-    </section>
-
-    <footer>
-
-        <div class="footer-title">
-
-            桶
-
-        </div>
-
-        <div class="footer-sub">
-
-            Bucket
-
-        </div>
-
-        <div class="copyright">
-
-            © TGC / Bucket
-
-        </div>
-
-    </footer>
-
-<script src="/script.js"></script>
+</footer>
 
 </body>
 

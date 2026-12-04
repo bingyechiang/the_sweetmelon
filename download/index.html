@@ -1,239 +1,188 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
+
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes, viewport-fit=cover">
-    <title>游戏合集 · 一键下载跳转</title>
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
 
-        body {
-            background: #f1f5f9;
-            font-family: system-ui, -apple-system, 'Segoe UI', 'Roboto', 'Helvetica Neue', sans-serif;
-            padding: 2rem 1rem;
-            color: #0f172a;
-            line-height: 1.4;
-        }
+<meta charset="UTF-8">
 
-        /* 简约容器 */
-        .simple-container {
-            max-width: 720px;
-            margin: 0 auto;
-        }
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-        /* 头部标题区域 */
-        .header {
-            text-align: center;
-            margin-bottom: 2.5rem;
-        }
-        .header h1 {
-            font-size: 2rem;
-            font-weight: 600;
-            background: linear-gradient(135deg, #1e293b, #2d3a4f);
-            background-clip: text;
-            -webkit-background-clip: text;
-            color: transparent;
-            letter-spacing: -0.3px;
-            margin-bottom: 0.5rem;
-        }
-        .header p {
-            color: #475569;
-            font-size: 0.95rem;
-            background: #e9eef3;
-            display: inline-block;
-            padding: 0.3rem 1rem;
-            border-radius: 40px;
-            backdrop-filter: blur(2px);
-            font-weight: 450;
-        }
+<title>整合包下载 · 桶</title>
 
-        /* 卡片列表 — 超简单垂直布局，清晰易点 */
-        .download-list {
-            display: flex;
-            flex-direction: column;
-            gap: 1.25rem;
-        }
+<meta name="description"
+      content="四个 Minecraft 整合包：深海迷航、海岛寿司店、空岛汉堡店、海上集装箱，统一放在网盘合集里。">
 
-        /* 每个卡片就是一个完整跳转链接 (整个卡片可点) */
-        .card-link {
-            display: block;
-            text-decoration: none;
-            background: white;
-            border-radius: 28px;
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.03), 0 1px 2px rgba(0, 0, 0, 0.05);
-            transition: all 0.2s ease;
-            border: 1px solid #e2e8f0;
-            cursor: pointer;
-        }
+<meta property="og:title" content="整合包下载 · 桶">
+<meta property="og:description" content="四个整合包，一个网盘合集。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://www.tgc.qzz.io/download/">
 
-        .card-link:hover {
-            transform: translateY(-3px);
-            box-shadow: 0 20px 25px -12px rgba(0, 0, 0, 0.12), 0 4px 10px rgba(0, 0, 0, 0.02);
-            border-color: #cbd5e1;
-            background: #ffffff;
-        }
+<link rel="icon" href="/pic/Bucket.png">
 
-        .card-link:active {
-            transform: translateY(0px);
-            transition: 0.05s;
-        }
+<link rel="stylesheet" href="/site.css">
 
-        /* 卡片内部布局 — 左右结构，舒适间距 */
-        .card-content {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            padding: 1.1rem 1.6rem 1.1rem 1.5rem;
-            gap: 1rem;
-        }
+<style>
 
-        /* 左侧游戏信息: 图标 + 文字 */
-        .game-info {
-            display: flex;
-            align-items: center;
-            gap: 1rem;
-            flex: 1;
-        }
+    .d-head{
+        padding:64px 0 40px;
+        border-bottom:2px solid var(--ink);
+    }
 
-        .game-icon {
-            font-size: 2.4rem;
-            line-height: 1;
-            filter: drop-shadow(0 2px 2px rgba(0,0,0,0.05));
-        }
+    .d-head h1{
+        font-size:clamp(2.4rem,5.5vw,3.4rem);
+        font-weight:500;
+        line-height:1.2;
+        letter-spacing:.03em;
+    }
 
-        .game-name {
-            font-size: 1.28rem;
-            font-weight: 600;
-            color: #0f172a;
-            letter-spacing: -0.2px;
-            transition: color 0.2s;
-        }
+    .d-head p{
+        margin-top:14px;
+        max-width:28em;
 
-        .card-link:hover .game-name {
-            color: #2c5f8a;
-        }
+        font-size:1rem;
+        line-height:1.85;
+        color:var(--body-text);
+    }
 
-        /* 右侧跳转指示 */
-        .goto-arrow {
-            font-size: 1.7rem;
-            color: #94a3b8;
-            transition: transform 0.2s ease, color 0.2s;
-            line-height: 1;
-        }
+    .d-note{
+        margin-top:34px;
 
-        .card-link:hover .goto-arrow {
-            color: #3b7cbf;
-            transform: translateX(4px);
-        }
+        font-size:.9375rem;
+        line-height:1.85;
+        color:var(--muted);
+    }
 
-        /* 简单脚注 */
-        .footer-note {
-            margin-top: 3rem;
-            text-align: center;
-            font-size: 0.8rem;
-            color: #5b6e8c;
-            border-top: 1px solid #e2e8f0;
-            padding-top: 1.8rem;
-        }
+    .d-note b{
+        font-weight:500;
+        color:var(--body-text);
+    }
 
-        .footer-note p {
-            background: #ffffffb3;
-            display: inline-block;
-            padding: 0.2rem 1rem;
-            border-radius: 30px;
-            backdrop-filter: blur(2px);
-        }
+</style>
 
-        /* 移动端优化：触屏友好，间距舒服 */
-        @media (max-width: 550px) {
-            body {
-                padding: 1.2rem 1rem;
-            }
-            .card-content {
-                padding: 0.9rem 1.2rem 0.9rem 1.2rem;
-            }
-            .game-icon {
-                font-size: 2rem;
-            }
-            .game-name {
-                font-size: 1.1rem;
-                font-weight: 600;
-            }
-            .goto-arrow {
-                font-size: 1.5rem;
-            }
-            .header h1 {
-                font-size: 1.7rem;
-            }
-        }
-
-        /* 超简增强可读性 */
-        .game-info span:last-child {
-            word-break: keep-all;
-        }
-    </style>
 </head>
+
 <body>
-<div class="simple-container">
-    <div class="header">
-        <h1>🎮 游戏整合包 · 直达下载</h1>
-        <p>⚡ 点击任意游戏卡片 · 一键跳转至网盘</p>
+
+<header class="masthead">
+
+    <div class="masthead-in">
+
+        <a class="brand" href="/">桶</a>
+
+        <nav>
+
+            <a href="/">主页</a>
+
+            <a href="/video/">视频</a>
+
+            <a href="/mod/">模组</a>
+
+            <a href="/tool/">工具</a>
+
+            <a href="/download/" aria-current="page">下载</a>
+
+        </nav>
+
     </div>
 
-    <div class="download-list">
-        <!-- 所有游戏卡片统一指向整合包链接 -->
-        <!-- 深海迷航 -->
-        <a href="https://pan.huang1111.cn/s/MNVVVSx" target="_blank" rel="noopener noreferrer" class="card-link">
-            <div class="card-content">
-                <div class="game-info">
-                    <span class="game-icon">🌊</span>
-                    <span class="game-name">深海迷航</span>
-                </div>
-                <span class="goto-arrow">↗️</span>
-            </div>
-        </a>
+</header>
 
-        <!-- 海岛寿司店 -->
-        <a href="https://pan.huang1111.cn/s/MNVVVSx" target="_blank" rel="noopener noreferrer" class="card-link">
-            <div class="card-content">
-                <div class="game-info">
-                    <span class="game-icon">🍣</span>
-                    <span class="game-name">海岛寿司店</span>
-                </div>
-                <span class="goto-arrow">↗️</span>
-            </div>
-        </a>
+<main>
 
-        <!-- 空岛汉堡店 -->
-        <a href="https://pan.huang1111.cn/s/MNVVVSx" target="_blank" rel="noopener noreferrer" class="card-link">
-            <div class="card-content">
-                <div class="game-info">
-                    <span class="game-icon">🍔</span>
-                    <span class="game-name">空岛汉堡店</span>
-                </div>
-                <span class="goto-arrow">↗️</span>
-            </div>
-        </a>
+    <div class="wrap">
 
-        <!-- 海上集装箱 -->
-        <a href="https://pan.huang1111.cn/s/MNVVVSx" target="_blank" rel="noopener noreferrer" class="card-link">
-            <div class="card-content">
-                <div class="game-info">
-                    <span class="game-icon">📦</span>
-                    <span class="game-name">海上集装箱</span>
-                </div>
-                <span class="goto-arrow">↗️</span>
+        <section class="d-head">
+
+            <h1>整合包下载</h1>
+
+            <p>四个自己配的整合包，都放在同一个网盘合集里。点任意一个进去，按名字找。</p>
+
+        </section>
+
+        <section class="sec">
+
+            <div class="index">
+
+                <a class="entry"
+                   href="https://pan.huang1111.cn/s/MNVVVSx"
+                   target="_blank"
+                   rel="noopener noreferrer">
+
+                    <span class="no">01</span>
+
+                    <span class="title">深海迷航</span>
+
+                    <span class="note">网盘</span>
+
+                </a>
+
+                <a class="entry"
+                   href="https://pan.huang1111.cn/s/MNVVVSx"
+                   target="_blank"
+                   rel="noopener noreferrer">
+
+                    <span class="no">02</span>
+
+                    <span class="title">海岛寿司店</span>
+
+                    <span class="note">网盘</span>
+
+                </a>
+
+                <a class="entry"
+                   href="https://pan.huang1111.cn/s/MNVVVSx"
+                   target="_blank"
+                   rel="noopener noreferrer">
+
+                    <span class="no">03</span>
+
+                    <span class="title">空岛汉堡店</span>
+
+                    <span class="note">网盘</span>
+
+                </a>
+
+                <a class="entry"
+                   href="https://pan.huang1111.cn/s/MNVVVSx"
+                   target="_blank"
+                   rel="noopener noreferrer">
+
+                    <span class="no">04</span>
+
+                    <span class="title">海上集装箱</span>
+
+                    <span class="note">网盘</span>
+
+                </a>
+
             </div>
-        </a>
+
+            <p class="d-note">
+                <b>装之前先看版本。</b>四个包都是 Forge，对应版本写在网盘里的说明文件里，装错版本会起不来。
+            </p>
+
+        </section>
+
     </div>
 
-    <div class="footer-note">
-        <p>✨ 整合包合集 · 点击任意卡片即可跳转 ✨</p>
+</main>
+
+<footer class="foot">
+
+    <div class="foot-in">
+
+        <span class="who">桶</span>
+
+        <span>© TGC / Bucket</span>
+
+        <a href="https://b23.tv/x2GSA9Y" target="_blank" rel="noopener">B站</a>
+
+        <a href="https://xhslink.com/m/3Fp5LT73Gfx" target="_blank" rel="noopener">小红书</a>
+
     </div>
-</div>
+
+</footer>
+
 </body>
+
 </html>

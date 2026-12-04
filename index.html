@@ -3,43 +3,37 @@
 
 <head>
 
-    <meta charset="UTF-8">
+<meta charset="UTF-8">
 
-    <meta name="viewport"
-          content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>桶 · Minecraft 玩家与内容创作者</title>
+<title>桶 · Minecraft 玩家，做视频和工具</title>
 
-    <meta name="description"
-          content="桶（Bucket）的个人站：Minecraft 视频、模组搜索工具与整合包下载。">
+<meta name="description"
+      content="桶（Bucket）的个人站：Minecraft 视频、自己写的模组搜索与资源导航工具、整理好的整合包。">
 
-    <meta property="og:title" content="桶 · Minecraft 玩家与内容创作者">
-    <meta property="og:description" content="视频、模组搜索工具与整合包下载。">
-    <meta property="og:type" content="website">
-    <meta property="og:url" content="https://www.tgc.qzz.io/">
+<meta property="og:title" content="桶 · Minecraft 玩家，做视频和工具">
+<meta property="og:description" content="视频、模组搜索、资源导航、整合包下载。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://www.tgc.qzz.io/">
 
-    <link rel="icon" href="/pic/Bucket.png">
+<link rel="icon" href="/pic/Bucket.png">
 
-    <link rel="stylesheet"
-          href="style.css">
+<link rel="stylesheet" href="/site.css">
 
 </head>
 
 <body>
 
-    <!-- 导航栏 -->
+<header class="masthead">
 
-    <header class="navbar">
+    <div class="masthead-in">
 
-        <div class="logo">
-
-            桶
-
-        </div>
+        <a class="brand" href="/">桶</a>
 
         <nav>
 
-            <a href="/">主页</a>
+            <a href="/" aria-current="page">主页</a>
 
             <a href="/video/">视频</a>
 
@@ -51,252 +45,211 @@
 
         </nav>
 
-    </header>
+    </div>
 
-    <!-- Hero -->
+</header>
 
-    <section class="hero reveal">
+<main>
 
-        <img
-            src="/pic/minecraft-logo.png"
-            alt="Minecraft"
-            class="minecraft-logo">
+    <section class="cover">
 
-        <img
-            src="/pic/Bucket.png"
-            alt="桶"
-            class="avatar">
+        <img class="avatar"
+             src="/pic/Bucket.png"
+             alt="桶的头像"
+             width="132"
+             height="132">
 
-        <h1>
+        <h1>桶</h1>
 
-            桶
+        <div class="en">Bucket</div>
 
-        </h1>
-
-        <div class="nickname">
-
-            Bucket
-
-        </div>
-
-        <p>
-
-            Minecraft 玩家 · 内容创作者
-
+        <p class="lede">
+            玩 Minecraft，也做视频和工具。这里放我做出来的东西。
         </p>
 
-        <div class="hero-buttons">
+        <div class="actions">
 
-            <a href="/video/"
-               class="btn btn-main">
+            <a class="btn btn--accent" href="/video/">看视频</a>
 
-                观看视频
-
-            </a>
-
-            <a href="/download/"
-               class="btn btn-sub">
-
-                模组下载
-
-            </a>
+            <a class="btn" href="/mod/">搜模组</a>
 
         </div>
 
     </section>
 
-    <!-- 最新视频 -->
+    <div class="wrap">
 
-    <section class="section reveal">
+        <section class="sec">
 
-        <h2>
+            <div class="sec-head">
 
-            最新视频
+                <span class="idx">01</span>
 
-        </h2>
+                <h2>最新视频</h2>
 
-        <div class="video-grid">
+                <p>都还在做，做好一个放一个。</p>
 
-            <a href="/video/"
-               class="video-card">
+            </div>
 
-                <img src="/pic/敬请期待.png"
-                     alt=""
-                     width="640"
-                     height="360"
-                     loading="lazy">
+            <div class="index">
 
-                <h3>
+                <a class="entry" href="/video/">
 
-                    机械动力生存 #01
+                    <span class="no">01</span>
 
-                </h3>
+                    <span class="title">机械动力生存 #01</span>
 
-            </a>
+                    <span class="note">生存</span>
 
-            <a href="/video/"
-               class="video-card">
+                </a>
 
-                <img src="/pic/敬请期待.png"
-                     alt=""
-                     width="640"
-                     height="360"
-                     loading="lazy">
+                <a class="entry" href="/video/">
 
-                <h3>
+                    <span class="no">02</span>
 
-                    村庄工业计划
+                    <span class="title">村庄工业计划</span>
 
-                </h3>
+                    <span class="note">工业</span>
 
-            </a>
+                </a>
 
-            <a href="/video/"
-               class="video-card">
+                <a class="entry" href="/video/">
 
-                <img src="/pic/敬请期待.png"
-                     alt=""
-                     width="640"
-                     height="360"
-                     loading="lazy">
+                    <span class="no">03</span>
 
-                <h3>
+                    <span class="title">超低配整合包测试</span>
 
-                    超低配整合包测试
+                    <span class="note">整合包</span>
 
-                </h3>
+                </a>
 
-            </a>
+                <a class="entry" href="/video/">
 
-            <a href="/video/"
-               class="video-card">
+                    <span class="no">04</span>
 
-                <img src="/pic/敬请期待.png"
-                     alt=""
-                     width="640"
-                     height="360"
-                     loading="lazy">
+                    <span class="title">模组推荐 Vol.1</span>
 
-                <h3>
+                    <span class="note">推荐</span>
 
-                    模组推荐 Vol.1
+                </a>
 
-                </h3>
+                <a class="entry" href="/video/">
 
-            </a>
+                    <span class="no">05</span>
 
-            <a href="/video/"
-               class="video-card">
+                    <span class="title">服务器搭建记录</span>
 
-                <img src="/pic/敬请期待.png"
-                     alt=""
-                     width="640"
-                     height="360"
-                     loading="lazy">
+                    <span class="note">记录</span>
 
-                <h3>
+                </a>
 
-                    服务器搭建记录
+                <a class="entry" href="/video/">
 
-                </h3>
+                    <span class="no">06</span>
 
-            </a>
+                    <span class="title">敬请期待</span>
 
-            <a href="/video/"
-               class="video-card">
+                    <span class="note">待定</span>
 
-                <img src="/pic/敬请期待.png"
-                     alt=""
-                     width="640"
-                     height="360"
-                     loading="lazy">
+                </a>
 
-                <h3>
+            </div>
 
-                    敬请期待
+        </section>
 
-                </h3>
+        <section class="sec">
 
-            </a>
+            <div class="sec-head">
 
-        </div>
+                <span class="idx">02</span>
 
-    </section>
+                <h2>本站</h2>
 
-    <!-- 介绍 -->
+                <p>三个自己写的工具，不用跳出去。</p>
 
-    <section class="section reveal">
+            </div>
 
-        <h2>
+            <div class="sites">
 
-            关于我
+                <a class="site" href="/mod/">
 
-        </h2>
+                    <h3>模组搜索</h3>
 
-        <div class="about-card">
+                    <p>按版本和加载器筛 Modrinth，找模组不用来回切页面。</p>
 
-            <p>
+                    <span class="go">打开</span>
 
-                你好，我是桶。
+                </a>
 
-            </p>
+                <a class="site" href="/tool/">
 
-            <p>
+                    <h3>资源导航</h3>
 
-                一名 Minecraft 玩家与内容创作者。
+                    <p>我在用的站点，按用途分好，一页点完。</p>
 
-            </p>
+                    <span class="go">打开</span>
 
-            <p>
+                </a>
 
-                平时主要研究模组、生存玩法、整合包、
-                服务器以及各种和 Minecraft 有关的内容。
+                <a class="site" href="/download/">
 
-            </p>
+                    <h3>整合包下载</h3>
 
-            <p>
+                    <p>整理好的整合包，点一下跳到网盘。</p>
 
-                这里不仅会展示我的视频作品，
-                也会记录网站开发、
-                工具制作以及一些实验项目。
+                    <span class="go">打开</span>
 
-            </p>
+                </a>
 
-            <p>
+            </div>
 
-                欢迎来到我的方块世界。
+        </section>
 
-            </p>
+        <section class="sec">
 
-        </div>
+            <div class="sec-head">
 
-    </section>
+                <span class="idx">03</span>
 
-    <!-- Footer -->
+                <h2>关于</h2>
 
-    <footer>
+            </div>
 
-        <div class="footer-title">
+            <div class="about">
 
-            桶
+                <div class="prose">
 
-        </div>
+                    <p>你好，我是桶。</p>
 
-        <div class="footer-sub">
+                    <p>主要玩 Minecraft，平时研究模组、整合包和服务器，偶尔折腾网站。</p>
 
-            Bucket
+                    <p>这个站放三样东西：视频、我自己写的工具、整理好的整合包。都是自己在用的，顺手放上来。</p>
 
-        </div>
+                </div>
 
-        <div class="copyright">
+            </div>
 
-            © TGC / Bucket
+        </section>
 
-        </div>
+    </div>
 
-    </footer>
+</main>
 
-<script src="script.js"></script>
+<footer class="foot">
+
+    <div class="foot-in">
+
+        <span class="who">桶</span>
+
+        <span>© TGC / Bucket</span>
+
+        <a href="https://b23.tv/x2GSA9Y" target="_blank" rel="noopener">B站</a>
+
+        <a href="https://xhslink.com/m/3Fp5LT73Gfx" target="_blank" rel="noopener">小红书</a>
+
+    </div>
+
+</footer>
 
 </body>
 
