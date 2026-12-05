@@ -11,11 +11,11 @@
 | `index.html` | 主页：封面、最新视频目录、站内入口 |
 | `video/` | 视频页，目前是占位列表 |
 | `mod/` | 模组搜索：按类型、加载器、游戏版本筛选 Modrinth 与 CurseForge 上的模组，CurseForge 可切 Java 版 / 基岩版 |
-| `mod/mod.html` | 单个项目的详情页，参数 `?id=<project_id>`，文件列表可按版本和加载器筛选 |
+| `mod/mod.html` | 单个项目的详情页：`?id=<project_id>` 走 Modrinth，`?cf=<mod_id>` 走 CurseForge；文件列表可按版本和加载器筛选，并列出依赖及其适用版本 |
 | `tool/` | 资源导航：常用 Minecraft 站点，带筛选和悬停说明 |
 | `download/` | 整合包下载跳转 |
 | `mmc/` | 旧地址，自动跳转到 `/mod/` |
-| `api/curseforge.js` | Vercel 函数，代理 CurseForge 搜索 |
+| `api/curseforge.js` | Vercel 函数，代理 CurseForge 的搜索、项目详情、文件列表与批量项目查询 |
 
 ## 样式
 
@@ -49,9 +49,19 @@ npm run dev          # 等于 python3 -m http.server 8080
 
 - 基岩版没有加载器概念，切过去时加载器下拉会自动收起。
 - 版本下拉换成基岩版的版本号（`1.21.94` 这种三段式），Java 的版本记忆不套用到基岩版。
-- 搜到的卡片直接跳 CurseForge 原站，不走站内详情页。
+- 类型下拉以接口返回的大类为准，没有的大类不会出现。
 
-如果哪天 CurseForge 改了目录结构，可以在环境变量里加 `CF_BEDROCK_GAME_ID` 直接指定 gameId 兜底；排查时用 `/api/curseforge?probe=1&edition=bedrock` 看解析出来的 id。
+如果哪天 CurseForge 改了目录结构，可以在环境变量里加 `CF_BEDROCK_GAME_ID` 直接指定 gameId 兜底；排查时用 `/api/curseforge?action=probe` 看解析出来的 id。
+
+### 代理动作
+
+| `action` | 对应 CurseForge | 用途 |
+| --- | --- | --- |
+| 省略 / `search` | `/v1/mods/search` | 搜索 |
+| `project` | `/v1/mods/{id}` | 详情页头部、简介、链接 |
+| `files` | `/v1/mods/{id}/files` | 详情页文件列表与依赖 |
+| `mods` | `POST /v1/mods` | 批量取依赖的名字和图标 |
+| `probe` | `/v1/games`、`/v1/categories` | 自检基岩版目录 |
 
 ### CurseForge 配置
 
@@ -63,7 +73,23 @@ npm run dev          # 等于 python3 -m http.server 8080
 
 改完环境变量需要重新部署一次才会生效。没有配 Key 时，前端切到 CurseForge 会提示「还没配好 API Key」，不影响 Modrinth。
 
-代理只转发搜索请求（`/v1/mods/search`），不代理文件下载，避免把站点变成下载中转。
+代理只转发查询，不代理文件下载，避免把站点变成下载中转。
+
+### 详情页
+
+CurseForge 的项目不再跳原站，走站内 `mod.html?cf=<mod_id>`，和 Modrinth 的 `?id=` 共用一套版式：
+
+- 头部：图标、简介、作者、下载量、分类、原站与源码链接。
+- 支持版本：把所有文件里出现过的游戏版本去重后列出来。
+- 简介：作者写的 HTML 先过一遍 `sanitizeHtml`（去掉脚本、内联事件、`javascript:` 链接）再插进页面。
+- 文件下载：按版本和加载器筛选，每个文件标出正式版 / 测试版 / 预览版、支持的版本和体积；作者关了分发的话按钮变成「原站」。
+- 依赖：把各文件声明的依赖合并，标出「必需 / 可选 / 不兼容」，并写明这个依赖在哪些游戏版本下需要（`适用 1.20.1 · 1.21.1 +3`）。
+
+### 本地缓存
+
+接口有调用额度，前端把成功的响应写进 `localStorage`（前缀 `bucket.cache.`）：搜索 10 分钟、详情与文件 6 小时。写入失败时先清过期项，还不行就整片清掉重写。失败响应不缓存，避免把临时故障记成结果。
+
+搜索卡片上会直接显示项目支持的游戏版本范围（`1.20.1 – 1.21.1`），不用点进去才知道。
 
 ### 版本记忆
 

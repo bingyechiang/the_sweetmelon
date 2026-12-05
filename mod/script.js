@@ -72,6 +72,176 @@ const countEl =
     document.getElementById("resultCount");
 
 /* ===========================
+   本地缓存
+   接口有调用额度，同一份数据短时间内不重复请求
+=========================== */
+
+const CACHE_PREFIX = "bucket.cache.";
+
+/* 过期时间：搜索 10 分钟，详情与文件 6 小时 */
+const TTL_SEARCH = 10 * 60 * 1000;
+
+const TTL_DETAIL = 6 * 60 * 60 * 1000;
+
+function cacheRead(key, ttl) {
+
+    try {
+
+        const raw =
+            localStorage.getItem(CACHE_PREFIX + key);
+
+        if (!raw) return null;
+
+        const box = JSON.parse(raw);
+
+        if (!box || typeof box.at !== "number") return null;
+
+        if (Date.now() - box.at > ttl) {
+
+            localStorage.removeItem(CACHE_PREFIX + key);
+
+            return null;
+        }
+
+        return box.data;
+
+    } catch (err) {
+        return null;
+    }
+}
+
+function cacheWrite(key, data) {
+
+    const payload = JSON.stringify({
+        at: Date.now(),
+        data
+    });
+
+    try {
+
+        localStorage.setItem(CACHE_PREFIX + key, payload);
+
+    } catch (err) {
+
+        /* 配额满了：先清掉过期的，还不行就整片清掉再写一次 */
+        pruneCache(false);
+
+        try {
+
+            localStorage.setItem(CACHE_PREFIX + key, payload);
+
+        } catch (e) {
+
+            pruneCache(true);
+        }
+    }
+}
+
+function pruneCache(all) {
+
+    try {
+
+        const now = Date.now();
+
+        Object.keys(localStorage).forEach(key => {
+
+            if (!key.startsWith(CACHE_PREFIX)) return;
+
+            if (all) {
+
+                localStorage.removeItem(key);
+                return;
+            }
+
+            let box = null;
+
+            try {
+                box = JSON.parse(localStorage.getItem(key));
+            } catch (e) {
+                box = null;
+            }
+
+            if (!box || now - box.at > TTL_DETAIL) {
+
+                localStorage.removeItem(key);
+            }
+        });
+
+    } catch (err) {
+        /* 隐私模式下没有 localStorage，忽略 */
+    }
+}
+
+/* 带缓存的请求：只缓存成功结果，失败照常返回 */
+async function cfRequest(params, ttl) {
+
+    const url =
+        `${CF_API}?${params.toString()}`;
+
+    const hit =
+        cacheRead(url, ttl);
+
+    if (hit) {
+
+        return { ok: true, data: hit, cached: true };
+    }
+
+    const response =
+        await fetch(url);
+
+    const data =
+        await response.json().catch(() => ({}));
+
+    if (response.ok) {
+
+        cacheWrite(url, data);
+    }
+
+    return {
+        ok: response.ok,
+        status: response.status,
+        data
+    };
+}
+
+/* 版本排序与范围，卡片和详情页共用 */
+function versionWeight(v) {
+
+    const parts =
+        String(v).split(".")
+            .map(n => parseInt(n, 10) || 0);
+
+    return (parts[0] || 0) * 1000000 +
+        (parts[1] || 0) * 1000 +
+        (parts[2] || 0);
+}
+
+function sortVersionsDesc(list) {
+
+    return (list || [])
+        .slice()
+        .sort((a, b) => versionWeight(b) - versionWeight(a));
+}
+
+function versionRangeText(list) {
+
+    const clean =
+        (list || []).filter(v => /^\d+\.\d+/.test(v));
+
+    if (!clean.length) return "";
+
+    const sorted =
+        sortVersionsDesc(clean);
+
+    if (sorted.length <= 3) {
+
+        return sorted.join(" / ");
+    }
+
+    return `${sorted[sorted.length - 1]} – ${sorted[0]}`;
+}
+
+/* ===========================
    搜索入口
 =========================== */
 
@@ -735,10 +905,10 @@ async function searchCurseForge(params) {
     try {
 
         const response =
-            await fetch(`${CF_API}?${query.toString()}`);
+            await cfRequest(query, TTL_SEARCH);
 
         const data =
-            await response.json().catch(() => ({}));
+            response.data || {};
 
         if (!response.ok) {
 
@@ -762,8 +932,7 @@ async function searchCurseForge(params) {
 
             throw new Error(
                 data.message || "HTTP " + response.status
-            );
-        }
+            );        }
 
         renderCfResults(data);
 
@@ -835,9 +1004,7 @@ function createCfCard(item, edition) {
         document.createElement("a");
 
     card.className = "project-card cf-card";
-    card.href = item.url;
-    card.target = "_blank";
-    card.rel = "noopener noreferrer";
+    card.href = `mod.html?cf=${item.id}`;
 
     const icon =
         document.createElement("img");
@@ -899,13 +1066,20 @@ function createCfCard(item, edition) {
     updated.textContent =
         "🕒 " + formatDate(item.updated);
 
+    const versions =
+        document.createElement("span");
+
+    versions.className = "versions";
+    versions.textContent =
+        "📦 " + (item.versionRange || "版本未知");
+
     const from =
         document.createElement("span");
 
     from.className = "cf-from";
-    from.textContent = "CurseForge ↗";
+    from.textContent = "CurseForge";
 
-    meta.append(downloads, updated, from);
+    meta.append(downloads, updated, versions, from);
 
     const cats =
         document.createElement("div");
@@ -1125,6 +1299,24 @@ function createProjectCard(project) {
     const tags =
         project.categories || [];
 
+    /* 支持的游戏版本范围，直接放在卡片上 */
+    const meta =
+        node.querySelector(".project-meta");
+
+    const range =
+        versionRangeText(project.versions);
+
+    if (meta && range) {
+
+        const span =
+            document.createElement("span");
+
+        span.className = "versions";
+        span.textContent = "📦 " + range;
+
+        meta.appendChild(span);
+    }
+
     tags.forEach(tag => {
 
         const span =
@@ -1229,6 +1421,766 @@ function formatDate(date) {
 }
 
 /* ===========================
+   CurseForge 详情
+=========================== */
+
+async function loadCfDetail(id) {
+
+    const container =
+        document.getElementById("modDetail");
+
+    if (!container) return;
+
+    container.innerHTML = `
+        <div class="loading">
+            <div class="spinner"></div>
+            <p>加载中...</p>
+        </div>
+    `;
+
+    try {
+
+        const [projectRes, filesRes] =
+            await Promise.all([
+                cfRequest(
+                    new URLSearchParams({ action: "project", id }),
+                    TTL_DETAIL
+                ),
+                cfRequest(
+                    new URLSearchParams({ action: "files", id, limit: "50" }),
+                    TTL_DETAIL
+                )
+            ]);
+
+        if (!projectRes.ok) {
+
+            throw new Error(
+                (projectRes.data && projectRes.data.message) ||
+                "HTTP " + projectRes.status
+            );
+        }
+
+        const files =
+            (filesRes.ok && filesRes.data.items) || [];
+
+        renderCfDetail(
+            container,
+            projectRes.data,
+            files
+        );
+
+    } catch (err) {
+
+        console.error(err);
+
+        container.innerHTML = `
+            <div class="empty">
+                加载失败，稍后再试
+            </div>
+        `;
+    }
+}
+
+function renderCfDetail(
+    container,
+    project,
+    files
+) {
+
+    const categories =
+        (project.categories || [])
+            .map(name => `<span class="tag">${escapeHtml(name)}</span>`)
+            .join("");
+
+    const badge =
+        project.edition === "bedrock"
+            ? `<span class="tag tag-bedrock">基岩版</span>`
+            : "";
+
+    const chips = [];
+
+    if ((project.authors || []).length) {
+
+        chips.push(`
+            <span class="meta-chip">
+                👤 ${escapeHtml(project.authors.join(" / "))}
+            </span>
+        `);
+    }
+
+    chips.push(`
+        <span class="meta-chip">
+            ⬇ ${formatNumber(project.downloads || 0)}
+        </span>
+    `);
+
+    if (project.updated) {
+
+        chips.push(`
+            <span class="meta-chip">
+                🕒 ${formatDate(project.updated)}
+            </span>
+        `);
+    }
+
+    const links =
+        project.links || {};
+
+    const versionSet =
+        new Set();
+
+    files.forEach(file => {
+        (file.versions || []).forEach(v => versionSet.add(v));
+    });
+
+    const allVersions =
+        sortVersionsDesc(Array.from(versionSet));
+
+    const versionChips =
+        allVersions.length
+            ? allVersions
+                .map(v => `<span class="tag">${escapeHtml(v)}</span>`)
+                .join("")
+            : `<span class="version-none">作者没标版本，以文件列表为准</span>`;
+
+    container.innerHTML = `
+
+    <div class="hero">
+
+        <div class="hero-top">
+
+            <img
+                class="hero-icon"
+                src="${escapeHtml(project.icon || "")}"
+                alt=""
+                onerror="this.style.visibility='hidden'"
+            >
+
+            <div class="hero-info">
+
+                <div class="hero-title">
+                    ${escapeHtml(project.name)}
+                    ${badge}
+                </div>
+
+                <div class="hero-desc">
+                    ${escapeHtml(project.summary || "")}
+                </div>
+
+                <div class="hero-meta">
+                    ${chips.join("")}
+                </div>
+
+                <div
+                    class="project-categories"
+                    style="margin-top:15px"
+                >
+                    ${categories}
+                </div>
+
+                <div class="cf-links">
+
+                    <a
+                        class="ghost-btn"
+                        href="${escapeHtml(links.site || project.url || "")}"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                    >
+                        CurseForge 原站 ↗
+                    </a>
+
+                    ${links.source ? `
+                    <a
+                        class="ghost-btn"
+                        href="${escapeHtml(links.source)}"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                    >
+                        源码
+                    </a>` : ""}
+
+                    ${links.issues ? `
+                    <a
+                        class="ghost-btn"
+                        href="${escapeHtml(links.issues)}"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                    >
+                        问题反馈
+                    </a>` : ""}
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <div class="section">
+
+        <div class="section-title">
+            支持版本
+        </div>
+
+        <div class="version-tags">
+            ${versionChips}
+        </div>
+
+    </div>
+
+    <div class="section" id="cfBodySection"></div>
+
+    <div class="section">
+
+        <div class="section-title">
+            文件下载
+        </div>
+
+        <div id="cfFileList"></div>
+
+    </div>
+
+    <div class="section">
+
+        <div class="section-title">
+            依赖
+        </div>
+
+        <div id="cfDepList">
+            <div class="loading">
+                正在整理依赖...
+            </div>
+        </div>
+
+    </div>
+
+    `;
+
+    /* 简介是作者写的 HTML，先过滤再插进页面 */
+    const bodySection =
+        container.querySelector("#cfBodySection");
+
+    const bodyHtml =
+        sanitizeHtml(project.body || "");
+
+    if (bodyHtml.trim()) {
+
+        bodySection.innerHTML = `
+            <div class="section-title">
+                简介
+            </div>
+
+            <div class="cf-body">
+                ${bodyHtml}
+            </div>
+        `;
+
+        /* 简介里的图片挂了就收起来，别留破图标 */
+        bodySection.querySelectorAll("img").forEach(img => {
+
+            img.addEventListener("error", () => img.remove());
+        });
+
+    } else {
+
+        bodySection.remove();
+    }
+
+    renderCfFiles(
+        container.querySelector("#cfFileList"),
+        files
+    );
+
+    renderCfDependencies(
+        container.querySelector("#cfDepList"),
+        files
+    );
+}
+
+/* 只留结构，去掉脚本、内联事件和 javascript: 链接 */
+function sanitizeHtml(html) {
+
+    if (!html) return "";
+
+    const doc =
+        new DOMParser().parseFromString(
+            `<div>${html}</div>`,
+            "text/html"
+        );
+
+    const root =
+        doc.body.firstChild;
+
+    if (!root) return "";
+
+    root.querySelectorAll(
+        "script,style,iframe,object,embed,link,meta,form,input,button,textarea,select"
+    ).forEach(node => node.remove());
+
+    root.querySelectorAll("*").forEach(el => {
+
+        Array.from(el.attributes).forEach(attr => {
+
+            const name =
+                attr.name.toLowerCase();
+
+            const value =
+                attr.value || "";
+
+            if (name.startsWith("on")) {
+
+                el.removeAttribute(attr.name);
+            }
+
+            if (
+                (name === "href" || name === "src") &&
+                /^\s*javascript:/i.test(value)
+            ) {
+
+                el.removeAttribute(attr.name);
+            }
+        });
+    });
+
+    return root.innerHTML;
+}
+
+/* ===========================
+   CurseForge 文件列表
+=========================== */
+
+function formatSize(bytes) {
+
+    const n = Number(bytes) || 0;
+
+    if (!n) return "";
+
+    if (n >= 1024 * 1024) {
+        return (n / 1024 / 1024).toFixed(1) + " MB";
+    }
+
+    if (n >= 1024) {
+        return Math.round(n / 1024) + " KB";
+    }
+
+    return n + " B";
+}
+
+const RELEASE_LABEL = {
+    1: { key: "release", label: "正式版" },
+    2: { key: "beta", label: "测试版" },
+    3: { key: "alpha", label: "预览版" }
+};
+
+function renderCfFiles(container, files) {
+
+    if (!container) return;
+
+    if (!files.length) {
+
+        container.innerHTML = `
+            <div class="empty">
+                没有可下载文件
+            </div>
+        `;
+
+        return;
+    }
+
+    const versions = [];
+    const loaders = [];
+
+    files.forEach(file => {
+
+        (file.versions || []).forEach(v => {
+            if (!versions.includes(v)) versions.push(v);
+        });
+
+        (file.loaders || []).forEach(l => {
+            if (!loaders.includes(l)) loaders.push(l);
+        });
+    });
+
+    const sorted =
+        sortVersionsDesc(versions);
+
+    container.innerHTML = `
+
+        <div class="version-filter">
+
+            <label>
+                <span>版本</span>
+
+                <select id="cfVersion">
+                    <option value="">全部</option>
+                    ${sorted.map(v => `<option>${escapeHtml(v)}</option>`).join("")}
+                </select>
+            </label>
+
+            ${loaders.length ? `
+            <label>
+                <span>加载器</span>
+
+                <select id="cfLoader">
+                    <option value="">全部</option>
+                    ${loaders.map(l => `<option>${escapeHtml(l)}</option>`).join("")}
+                </select>
+            </label>` : ""}
+
+            <span class="version-count" id="cfCount"></span>
+
+        </div>
+
+        <div id="cfFileItems"></div>
+    `;
+
+    const versionSel =
+        container.querySelector("#cfVersion");
+
+    const loaderSel =
+        container.querySelector("#cfLoader");
+
+    /* 默认选中记住的版本，省得每次重选 */
+    const pref =
+        readPref();
+
+    if (pref && versionSel) {
+
+        const has =
+            Array.from(versionSel.options)
+                .some(o => o.value === pref.version);
+
+        if (has) versionSel.value = pref.version;
+    }
+
+    if (pref && loaderSel && pref.loader) {
+
+        const label =
+            loaderName(pref.loader);
+
+        const has =
+            Array.from(loaderSel.options)
+                .some(o => o.value === label);
+
+        if (has) loaderSel.value = label;
+    }
+
+    const paint = () => {
+
+        paintCfFiles(
+            container,
+            files,
+            versionSel ? versionSel.value : "",
+            loaderSel ? loaderSel.value : ""
+        );
+    };
+
+    if (versionSel) versionSel.addEventListener("change", paint);
+    if (loaderSel) loaderSel.addEventListener("change", paint);
+
+    paint();
+}
+
+function paintCfFiles(
+    container,
+    files,
+    version,
+    loader
+) {
+
+    const box =
+        container.querySelector("#cfFileItems");
+
+    if (!box) return;
+
+    let list = files;
+
+    if (version) {
+
+        list = list.filter(f =>
+            (f.versions || []).includes(version)
+        );
+    }
+
+    if (loader) {
+
+        list = list.filter(f =>
+            (f.loaders || []).includes(loader)
+        );
+    }
+
+    const count =
+        container.querySelector("#cfCount");
+
+    if (count) {
+
+        count.textContent =
+            list.length ? `${list.length} 个文件` : "";
+    }
+
+    if (!list.length) {
+
+        box.innerHTML = `
+            <div class="empty">
+                这个版本下没有文件，换个版本或加载器看看
+            </div>
+        `;
+
+        return;
+    }
+
+    const LIMIT = 30;
+
+    const shown =
+        list.slice(0, LIMIT);
+
+    const html =
+        shown.map(file => {
+
+            const type =
+                RELEASE_LABEL[file.releaseType] ||
+                RELEASE_LABEL[1];
+
+            const shownVersions =
+                (file.versions || []).slice(0, 3);
+
+            const rest =
+                (file.versions || []).length - shownVersions.length;
+
+            const versionTags =
+                shownVersions
+                    .map(v => `<span class="tag">${escapeHtml(v)}</span>`)
+                    .join("") +
+                (rest > 0
+                    ? `<span class="tag tag-more">+${rest}</span>`
+                    : "");
+
+            const loaderTags =
+                (file.loaders || [])
+                    .map(l => `<span class="tag tag-loader">${escapeHtml(l)}</span>`)
+                    .join("");
+
+            const href =
+                file.url || file.pageUrl || "#";
+
+            const label =
+                file.url ? "下载" : "原站";
+
+            return `
+
+            <div class="version-card">
+
+                <div class="version-info">
+
+                    <div class="version-name">
+                        ${escapeHtml(file.name || file.fileName)}
+                    </div>
+
+                    <div class="version-meta">
+
+                        <span class="tag tag-${type.key}">
+                            ${type.label}
+                        </span>
+
+                        ${loaderTags}
+                        ${versionTags}
+
+                        <span class="file-size">
+                            ${formatSize(file.size)}
+                        </span>
+
+                    </div>
+
+                </div>
+
+                <a
+                    class="download-btn"
+                    href="${escapeHtml(href)}"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                >
+                    ${label}
+                </a>
+
+            </div>
+
+            `;
+        })
+        .join("");
+
+    const more =
+        list.length > LIMIT
+            ? `<p class="version-more">
+                  共 ${list.length} 个文件，这里只列最近 ${LIMIT} 个。
+               </p>`
+            : "";
+
+    box.innerHTML = `
+        <div class="version-list">
+            ${html}
+        </div>
+        ${more}
+    `;
+}
+
+/* ===========================
+   CurseForge 依赖
+=========================== */
+
+const RELATION_LABEL = {
+    2: "可选",
+    3: "必需",
+    5: "不兼容"
+};
+
+async function renderCfDependencies(container, files) {
+
+    if (!container) return;
+
+    const map = new Map();
+
+    files.forEach(file => {
+
+        (file.dependencies || []).forEach(dep => {
+
+            if (!dep.modId || !RELATION_LABEL[dep.relation]) return;
+
+            const current =
+                map.get(dep.modId) || {
+                    relation: dep.relation,
+                    versions: new Set()
+                };
+
+            /* 同一个依赖有的文件标必需、有的标可选，按必需算 */
+            if (dep.relation === 3) {
+                current.relation = 3;
+            }
+
+            (file.versions || []).forEach(v => {
+                current.versions.add(v);
+            });
+
+            map.set(dep.modId, current);
+        });
+    });
+
+    if (!map.size) {
+
+        container.innerHTML = `
+            <div class="empty">
+                作者没有标注依赖
+            </div>
+        `;
+
+        return;
+    }
+
+    const ids =
+        Array.from(map.keys()).slice(0, 20);
+
+    let info = {};
+
+    try {
+
+        const res =
+            await cfRequest(
+                new URLSearchParams({
+                    action: "mods",
+                    ids: ids.join(",")
+                }),
+                TTL_DETAIL
+            );
+
+        if (res.ok) {
+
+            (res.data.items || []).forEach(mod => {
+                info[mod.id] = mod;
+            });
+        }
+
+    } catch (err) {
+
+        console.warn("依赖信息读取失败", err);
+    }
+
+    const cards =
+        ids.map(id => {
+
+            const dep =
+                map.get(id);
+
+            const mod =
+                info[id] || {
+                    name: `项目 ${id}`,
+                    icon: "",
+                    summary: ""
+                };
+
+            const versions =
+                sortVersionsDesc(Array.from(dep.versions));
+
+            const shown =
+                versions.slice(0, 4);
+
+            const rest =
+                versions.length - shown.length;
+
+            const versionText =
+                versions.length
+                    ? "适用 " +
+                      shown.map(v => escapeHtml(v)).join(" · ") +
+                      (rest > 0 ? ` +${rest}` : "")
+                    : "";
+
+            return `
+
+            <a
+                class="dependency-card"
+                href="mod.html?cf=${id}"
+            >
+
+                <img
+                    src="${escapeHtml(mod.icon || "")}"
+                    alt=""
+                    onerror="this.style.visibility='hidden'"
+                >
+
+                <div class="dep-body">
+
+                    <div class="dep-name">
+                        ${escapeHtml(mod.name)}
+                        <span class="tag tag-${dep.relation === 3 ? "req" : "opt"}">
+                            ${RELATION_LABEL[dep.relation]}
+                        </span>
+                    </div>
+
+                    <div class="dep-versions">
+                        ${versionText}
+                    </div>
+
+                </div>
+
+            </a>
+
+            `;
+        })
+        .join("");
+
+    container.innerHTML = `
+        <div class="dependency-list">
+            ${cards}
+        </div>
+
+        ${map.size > ids.length
+            ? `<p class="version-more">
+                   还有 ${map.size - ids.length} 个依赖没列出来。
+               </p>`
+            : ""}
+    `;
+}
+
+/* ===========================
    详情页入口
 =========================== */
 
@@ -1245,6 +2197,16 @@ async function loadModDetail() {
         new URLSearchParams(
             location.search
         );
+
+    /* CurseForge 的项目走另一套接口 */
+    const cf =
+        params.get("cf");
+
+    if (cf) {
+
+        loadCfDetail(cf);
+        return;
+    }
 
     const id =
         params.get("id");

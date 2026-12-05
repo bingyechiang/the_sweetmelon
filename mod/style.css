@@ -506,6 +506,15 @@ header{
     gap:12px;
 
     cursor:pointer;
+
+    color:inherit;
+
+    text-decoration:none;
+}
+
+.dependency-card:hover{
+
+    border-color:var(--accent);
 }
 
 .dependency-card img{
@@ -515,6 +524,227 @@ header{
     height:48px;
 
     border-radius:10px;
+}
+
+/* ===== CurseForge 详情 ===== */
+
+.cf-links{
+
+    display:flex;
+
+    flex-wrap:wrap;
+
+    gap:10px;
+
+    margin-top:16px;
+}
+
+.ghost-btn{
+
+    display:inline-block;
+
+    padding:8px 14px;
+
+    border:1px solid var(--border);
+
+    border-radius:10px;
+
+    font-size:13px;
+
+    color:var(--text);
+
+    text-decoration:none;
+}
+
+.ghost-btn:hover{
+
+    border-color:var(--accent);
+
+    color:var(--accent);
+}
+
+.version-tags{
+
+    display:flex;
+
+    flex-wrap:wrap;
+
+    gap:8px;
+}
+
+.version-none{
+
+    font-size:13.5px;
+
+    color:var(--sub);
+}
+
+.cf-body{
+
+    font-size:15px;
+
+    line-height:1.8;
+
+    color:var(--text);
+}
+
+.cf-body p{
+
+    margin:0 0 12px;
+}
+
+.cf-body h1,
+.cf-body h2,
+.cf-body h3,
+.cf-body h4{
+
+    margin:20px 0 10px;
+
+    line-height:1.4;
+}
+
+.cf-body h1{ font-size:21px; }
+.cf-body h2{ font-size:19px; }
+.cf-body h3{ font-size:17px; }
+.cf-body h4{ font-size:15.5px; }
+
+.cf-body img{
+
+    max-width:100%;
+
+    height:auto;
+
+    border-radius:12px;
+}
+
+.cf-body a{
+
+    color:var(--accent);
+}
+
+.cf-body ul,
+.cf-body ol{
+
+    margin:0 0 12px;
+
+    padding-left:22px;
+}
+
+.cf-body li{
+
+    margin-bottom:6px;
+}
+
+.cf-body hr{
+
+    border:0;
+
+    border-top:1px solid var(--border);
+
+    margin:18px 0;
+}
+
+.cf-body blockquote{
+
+    margin:0 0 12px;
+
+    padding:8px 14px;
+
+    border-left:3px solid var(--accent);
+
+    color:var(--sub);
+}
+
+.cf-body table{
+
+    border-collapse:collapse;
+
+    max-width:100%;
+
+    margin-bottom:12px;
+}
+
+.cf-body th,
+.cf-body td{
+
+    border:1px solid var(--border);
+
+    padding:6px 10px;
+
+    font-size:13.5px;
+}
+
+.file-size{
+
+    margin-left:6px;
+
+    font-size:12.5px;
+
+    color:var(--sub);
+}
+
+.tag-release{
+
+    background:var(--accent);
+
+    color:var(--bg);
+}
+
+.tag-beta{
+
+    background:var(--tag);
+
+    color:var(--text);
+}
+
+.tag-alpha{
+
+    background:transparent;
+
+    border:1px solid var(--border);
+
+    color:var(--sub);
+}
+
+.tag-req{
+
+    background:var(--accent);
+
+    color:var(--bg);
+}
+
+.tag-opt{
+
+    background:transparent;
+
+    border:1px solid var(--border);
+
+    color:var(--sub);
+}
+
+.dep-body{
+
+    min-width:0;
+}
+
+.dep-name{
+
+    display:flex;
+
+    align-items:center;
+
+    gap:8px;
+
+    font-weight:600;
+}
+
+.dep-versions{
+
+    margin-top:5px;
+
+    font-size:12.5px;
+
+    color:var(--sub);
 }
 
 /* ===== 作者 ===== */
