@@ -134,6 +134,7 @@ async function loadBedrock(key) {
     }
 
     const classes = {};
+    const allClasses = [];
 
     if (gameId) {
         const res = await cfGet(`/categories?gameId=${gameId}`, key);
@@ -142,7 +143,17 @@ async function loadBedrock(key) {
             const cats = (await res.json()).data || [];
 
             /* isClass 为真的条目本身就是一个大类，id 即 classId */
-            cats.filter((c) => c.isClass).forEach((c) => {
+            const heads = cats.filter((c) => c.isClass);
+
+            heads.forEach((c) => {
+                allClasses.push({
+                    id: c.id,
+                    name: c.name || "",
+                    slug: c.slug || ""
+                });
+            });
+
+            heads.forEach((c) => {
                 const label = `${c.name || ""} ${c.slug || ""}`;
 
                 BEDROCK_CLASS_MATCH.forEach(([type, pattern]) => {
@@ -154,10 +165,26 @@ async function loadBedrock(key) {
                     }
                 });
             });
+
+            /* 大类没匹配上的，再从普通分类的 classId 兜一层 */
+            cats.filter((c) => !c.isClass && c.classId).forEach((c) => {
+                const label = `${c.name || ""} ${c.slug || ""}`;
+
+                BEDROCK_CLASS_MATCH.forEach(([type, pattern]) => {
+                    if (!classes[type] && pattern.test(label)) {
+                        const parent = heads.find((h) => h.id === c.classId);
+
+                        classes[type] = {
+                            id: c.classId,
+                            slug: parent ? parent.slug || "" : ""
+                        };
+                    }
+                });
+            });
         }
     }
 
-    bedrockCache = { at: Date.now(), gameId, classes };
+    bedrockCache = { at: Date.now(), gameId, classes, allClasses };
 
     return bedrockCache;
 }
@@ -232,7 +259,9 @@ module.exports = async function handler(req, res) {
         res.status(200).json({
             edition,
             gameId,
-            classes: bedrock ? bedrock.classes : {}
+            classes: bedrock ? bedrock.classes : {},
+            available: bedrock ? Object.keys(bedrock.classes) : [],
+            allClasses: bedrock ? bedrock.allClasses : []
         });
         return;
     }
@@ -318,6 +347,7 @@ module.exports = async function handler(req, res) {
         res.status(200).json({
             edition,
             items,
+            types: bedrock ? Object.keys(bedrock.classes) : [],
             total: (data.pagination && data.pagination.totalCount) || items.length
         });
     } catch (err) {

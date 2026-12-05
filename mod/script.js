@@ -60,6 +60,11 @@ const BEDROCK_VERSIONS = [
 /* Java 版本下拉的 HTML，切到基岩版再切回来要还原 */
 let javaVersionHtml = "";
 
+/* 基岩版到底有哪些大类，以接口返回为准 */
+let bedrockAvailable = null;
+
+let bedrockProbed = false;
+
 const resultsEl =
     document.getElementById("results");
 
@@ -343,6 +348,40 @@ function bedrockVersionOptions() {
             .join("");
 }
 
+/* 基岩版的类型以接口返回的大类为准，拿不到就全列出来 */
+async function loadBedrockTypes() {
+
+    if (bedrockProbed) return;
+
+    bedrockProbed = true;
+
+    try {
+
+        const response =
+            await fetch(`${CF_API}?probe=1&edition=bedrock`);
+
+        const data =
+            await response.json();
+
+        if (
+            Array.isArray(data.available) &&
+            data.available.length
+        ) {
+
+            bedrockAvailable = data.available;
+        }
+
+    } catch (err) {
+
+        console.warn("基岩版分类读取失败，先全列出来", err);
+        return;
+    }
+
+    if (state.edition === "bedrock") {
+        applyEditionUI();
+    }
+}
+
 /* 换类型下拉、收起加载器、换版本列表 */
 function applyEditionUI() {
 
@@ -354,8 +393,13 @@ function applyEditionUI() {
 
     if (typeEl) {
 
-        const list =
-            bedrock ? BEDROCK_TYPES : JAVA_TYPES;
+        const list = bedrock
+            ? BEDROCK_TYPES.filter(([value]) =>
+                !value ||
+                !bedrockAvailable ||
+                bedrockAvailable.includes(value)
+            )
+            : JAVA_TYPES;
 
         const keep =
             typeEl.value;
@@ -439,6 +483,10 @@ function setEdition(next) {
     });
 
     applyEditionUI();
+
+    if (next === "bedrock") {
+        loadBedrockTypes();
+    }
 }
 
 function bindEditions() {
