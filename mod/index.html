@@ -7,10 +7,10 @@
 <title>模组搜索 · 桶</title>
 
 <meta name="description"
-      content="在 Modrinth 上搜索 Minecraft 模组与整合包，按类型、加载器、游戏版本筛选。">
+      content="在 Modrinth 与 CurseForge 上搜索 Minecraft 模组、整合包与基岩版附加包，按类型、加载器、游戏版本筛选。">
 
 <meta property="og:title" content="模组搜索 · 桶">
-<meta property="og:description" content="按类型、加载器、版本筛选 Modrinth 上的模组与整合包。">
+<meta property="og:description" content="按类型、加载器、版本筛选 Modrinth 与 CurseForge 上的模组、整合包和基岩版附加包。">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://www.tgc.qzz.io/mod/">
 
@@ -74,6 +74,32 @@
             <span class="source-note">
                 两边的库不一样，搜不到就换个来源
             </span>
+
+        </div>
+
+        <div class="editions" id="editions" role="tablist" aria-label="游戏版本" hidden>
+
+            <span class="editions-label">版本</span>
+
+            <button
+                class="edition is-on"
+                type="button"
+                role="tab"
+                aria-selected="true"
+                data-edition="java"
+            >
+                Java 版
+            </button>
+
+            <button
+                class="edition"
+                type="button"
+                role="tab"
+                aria-selected="false"
+                data-edition="bedrock"
+            >
+                基岩版
+            </button>
 
         </div>
 

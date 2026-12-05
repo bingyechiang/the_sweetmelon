@@ -25,8 +25,40 @@ function loaderName(value) {
 }
 
 const state = {
-    source: "modrinth"
+    source: "modrinth",
+    edition: "java"
 };
+
+/* 类型下拉跟着版本换一套 */
+const JAVA_TYPES = [
+    ["", "全部类型"],
+    ["mod", "模组"],
+    ["modpack", "整合包"]
+];
+
+const BEDROCK_TYPES = [
+    ["", "全部类型"],
+    ["addon", "附加包"],
+    ["world", "世界"],
+    ["texturepack", "材质包"],
+    ["skin", "皮肤"],
+    ["seed", "种子"]
+];
+
+/* 基岩版版本号是 1.21.94 这种三段式，
+   Modrinth 的版本标签是 Java 的，基岩版只能自带一份 */
+const BEDROCK_VERSIONS = [
+    "1.21.90", "1.21.80", "1.21.70", "1.21.60", "1.21.50",
+    "1.21.40", "1.21.30", "1.21.20", "1.21.0",
+    "1.20.80", "1.20.60", "1.20.50", "1.20.40", "1.20.30",
+    "1.20.10", "1.20.0",
+    "1.19.80", "1.19.60", "1.19.50", "1.19.40", "1.19.30",
+    "1.19.20", "1.19.10", "1.19.0",
+    "1.18.30", "1.18.10"
+];
+
+/* Java 版本下拉的 HTML，切到基岩版再切回来要还原 */
+let javaVersionHtml = "";
 
 const resultsEl =
     document.getElementById("results");
@@ -265,7 +297,171 @@ async function loadGameVersions() {
             })
             .join("");
 
-    applyDefaultFilters();
+    javaVersionHtml = select.innerHTML;
+
+    if (state.edition === "bedrock") {
+
+        select.innerHTML = bedrockVersionOptions();
+
+    } else {
+
+        applyDefaultFilters();
+    }
+}
+
+/* ===========================
+   版本（Java / 基岩）
+=========================== */
+
+function bedrockVersionOptions() {
+
+    const groups = new Map();
+
+    BEDROCK_VERSIONS.forEach(version => {
+
+        const key =
+            version.split(".").slice(0, 2).join(".");
+
+        if (!groups.has(key)) {
+            groups.set(key, []);
+        }
+
+        groups.get(key).push(version);
+    });
+
+    return `<option value="">全部版本</option>` +
+        Array.from(groups)
+            .map(([label, items]) => {
+
+                const options =
+                    items
+                        .map(v => `<option>${v}</option>`)
+                        .join("");
+
+                return `<optgroup label="${label}">${options}</optgroup>`;
+            })
+            .join("");
+}
+
+/* 换类型下拉、收起加载器、换版本列表 */
+function applyEditionUI() {
+
+    const bedrock =
+        state.edition === "bedrock";
+
+    const typeEl =
+        document.getElementById("projectType");
+
+    if (typeEl) {
+
+        const list =
+            bedrock ? BEDROCK_TYPES : JAVA_TYPES;
+
+        const keep =
+            typeEl.value;
+
+        typeEl.innerHTML = list
+            .map(([value, label]) =>
+                `<option value="${value}">${label}</option>`
+            )
+            .join("");
+
+        const stillThere =
+            list.some(([value]) => value === keep);
+
+        typeEl.value =
+            stillThere ? keep : "";
+    }
+
+    const loaderEl =
+        document.getElementById("loader");
+
+    if (loaderEl) {
+
+        loaderEl.hidden = bedrock;
+        loaderEl.disabled = bedrock;
+
+        if (bedrock) loaderEl.value = "";
+    }
+
+    const versionEl =
+        document.getElementById("mcVersion");
+
+    if (versionEl) {
+
+        if (bedrock) {
+
+            versionEl.innerHTML =
+                bedrockVersionOptions();
+
+        } else if (javaVersionHtml) {
+
+            versionEl.innerHTML =
+                javaVersionHtml;
+
+            applyDefaultFilters();
+
+        } else {
+
+            /* 版本列表还没拉回来，补一次 */
+            loadGameVersions();
+        }
+    }
+
+    const input =
+        document.getElementById("searchInput");
+
+    if (input) {
+
+        input.placeholder = bedrock
+            ? "搜索附加包、世界、材质包..."
+            : "搜索模组、整合包...";
+    }
+}
+
+function setEdition(next) {
+
+    if (next !== "bedrock" && next !== "java") return;
+    if (next === state.edition) return;
+
+    state.edition = next;
+
+    document.querySelectorAll(".edition").forEach(button => {
+
+        const on =
+            button.dataset.edition === next;
+
+        button.classList.toggle("is-on", on);
+        button.setAttribute(
+            "aria-selected",
+            on ? "true" : "false"
+        );
+    });
+
+    applyEditionUI();
+}
+
+function bindEditions() {
+
+    document.querySelectorAll(".edition").forEach(button => {
+
+        button.addEventListener("click", () => {
+
+            const next =
+                button.dataset.edition;
+
+            if (!next || next === state.edition) return;
+
+            setEdition(next);
+
+            const input =
+                document.getElementById("searchInput");
+
+            if (input && input.value.trim()) {
+                searchProjects();
+            }
+        });
+    });
 }
 
 /* ===========================
@@ -310,6 +506,17 @@ function describePref(pref) {
 
 /* 打开页面时套用记住的版本 */
 function applyDefaultFilters() {
+
+    /* 基岩版没有这套版本记忆，直接不套用 */
+    if (state.edition === "bedrock") {
+
+        const chip =
+            document.getElementById("prefChip");
+
+        if (chip) chip.hidden = true;
+
+        return;
+    }
 
     const pref = readPref();
 
@@ -473,6 +680,7 @@ async function searchCurseForge(params) {
             loader: params.loader || "",
             version: params.version || "",
             sort: params.sortBy || "relevance",
+            edition: state.edition,
             limit: "30"
         });
 
@@ -495,6 +703,15 @@ async function searchCurseForge(params) {
                 return;
             }
 
+            if (data.error === "no_bedrock") {
+
+                renderEmpty(
+                    "CurseForge 暂时读不到基岩版目录，先搜 Java 版"
+                );
+
+                return;
+            }
+
             throw new Error(
                 data.message || "HTTP " + response.status
             );
@@ -502,10 +719,21 @@ async function searchCurseForge(params) {
 
         renderCfResults(data);
 
-        maybeShowDefaultHint(
-            params.version,
-            params.loader
-        );
+        /* 版本记忆只对 Java 版有意义 */
+        if (state.edition === "java") {
+
+            maybeShowDefaultHint(
+                params.version,
+                params.loader
+            );
+
+        } else {
+
+            const box =
+                document.getElementById("defaultHint");
+
+            if (box) box.hidden = true;
+        }
 
     } catch (err) {
 
@@ -526,6 +754,9 @@ function renderCfResults(data) {
     const items =
         data.items || [];
 
+    const edition =
+        data.edition === "bedrock" ? "bedrock" : "java";
+
     if (!items.length) {
 
         renderEmpty(
@@ -538,18 +769,19 @@ function renderCfResults(data) {
     if (countEl) {
 
         countEl.textContent =
-            `找到 ${items.length} 个结果 · CurseForge`;
+            `找到 ${items.length} 个结果 · CurseForge · ` +
+            (edition === "bedrock" ? "基岩版" : "Java 版");
     }
 
     items.forEach(item => {
 
         resultsEl.appendChild(
-            createCfCard(item)
+            createCfCard(item, edition)
         );
     });
 }
 
-function createCfCard(item) {
+function createCfCard(item, edition) {
 
     const card =
         document.createElement("a");
@@ -653,6 +885,18 @@ function createCfCard(item) {
 
         loaders.appendChild(tag);
     });
+
+    /* 基岩版没有加载器，用一个标签说明这是哪边的项目 */
+    if (edition === "bedrock") {
+
+        const tag =
+            document.createElement("span");
+
+        tag.className = "tag tag-bedrock";
+        tag.textContent = "基岩版";
+
+        loaders.appendChild(tag);
+    }
 
     body.append(top, desc, meta, cats);
     card.append(icon, body);
@@ -1893,6 +2137,20 @@ function bindSources() {
                 );
             });
 
+            /* 基岩版只有 CurseForge 有，切走时收起这一行并回到 Java */
+            const editions =
+                document.getElementById("editions");
+
+            if (editions) {
+
+                editions.hidden =
+                    next !== "curseforge";
+            }
+
+            if (next !== "curseforge") {
+                setEdition("java");
+            }
+
             const input =
                 document.getElementById("searchInput");
 
@@ -1924,6 +2182,7 @@ document.addEventListener(
         }
 
         bindSources();
+        bindEditions();
         bindDefaultHint();
         loadGameVersions();
 

@@ -10,7 +10,7 @@
 | --- | --- |
 | `index.html` | 主页：封面、最新视频目录、站内入口 |
 | `video/` | 视频页，目前是占位列表 |
-| `mod/` | 模组搜索：按类型、加载器、游戏版本筛选 Modrinth 上的模组与整合包 |
+| `mod/` | 模组搜索：按类型、加载器、游戏版本筛选 Modrinth 与 CurseForge 上的模组，CurseForge 可切 Java 版 / 基岩版 |
 | `mod/mod.html` | 单个项目的详情页，参数 `?id=<project_id>`，文件列表可按版本和加载器筛选 |
 | `tool/` | 资源导航：常用 Minecraft 站点，带筛选和悬停说明 |
 | `download/` | 整合包下载跳转 |
@@ -41,7 +41,17 @@ npm run dev          # 等于 python3 -m http.server 8080
 模组搜索支持两个来源，页面上可以切换：
 
 - **Modrinth**：直接调 [Modrinth API](https://docs.modrinth.com/api/)，前端完成，不需要密钥。游戏版本下拉来自 `/v2/tag/game_version`，不再硬编码。
-- **CurseForge**：经过 `api/curseforge.js` 代理，Key 只存在服务端环境变量里。
+- **CurseForge**：经过 `api/curseforge.js` 代理，Key 只存在服务端环境变量里。选中 CurseForge 后，搜索框上方会出现「Java 版 / 基岩版」切换。
+
+### 基岩版
+
+基岩版在 CurseForge 里是单独的游戏条目，没有公开的 gameId，所以代理第一次用到时会去 `/v1/games` 里按名字找（slug 或名称带 `bedrock`），再读 `/v1/categories` 把「附加包 / 世界 / 材质包 / 皮肤 / 种子」对应到各自的 classId，结果在函数实例里缓存一天。
+
+- 基岩版没有加载器概念，切过去时加载器下拉会自动收起。
+- 版本下拉换成基岩版的版本号（`1.21.94` 这种三段式），Java 的版本记忆不套用到基岩版。
+- 搜到的卡片直接跳 CurseForge 原站，不走站内详情页。
+
+如果哪天 CurseForge 改了目录结构，可以在环境变量里加 `CF_BEDROCK_GAME_ID` 直接指定 gameId 兜底；排查时用 `/api/curseforge?probe=1&edition=bedrock` 看解析出来的 id。
 
 ### CurseForge 配置
 
